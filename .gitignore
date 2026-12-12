@@ -3,3 +3,4 @@ node_modules/
 replays/*.json
 !replays/.gitkeep
 .spend.json*
+!replays/craft-cocktail-bar-on-rainey-st-austin-tx.json
