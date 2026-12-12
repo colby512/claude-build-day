@@ -1,5 +1,23 @@
 # Event Radar War Room
 
+> **Team note (Token Maxxers): `claude/project-thread-0twyj1` is the team branch and the single source of truth.** `main` is kept identical to it.
+> To pick it up without losing your local work, on your own branch run:
+>
+> ```bash
+> git fetch origin && git merge origin/claude/project-thread-0twyj1
+> ```
+>
+> Then keep working in the files you own and send small PRs into `claude/project-thread-0twyj1`:
+>
+> | Area | Owner | Files |
+> |---|---|---|
+> | Debate + server | Colby | `server.js`, debate/ship parts of `lib/agents.js`, `lib/budget.js` |
+> | Gather agents + Tavily | Wesley | `lib/tavily.js`, `lib/firecrawl.js`, gather agents in `lib/agents.js` |
+> | Frontend | Annie | `public/` |
+> | Testing + replays | Person 3 | `replays/`, `lib/mock.js` |
+>
+> `lib/agents.js` is shared: keep edits to your own section so merges stay clean. The old Python `warroom/` scaffold is gone; the Node app is the product.
+
 A multi-agent "war room" for Main Street businesses, built on **Claude** + **Tavily**.
 Type in a business ("craft cocktail bar on Rainey St") and watch the agents work live:
 
@@ -36,7 +54,7 @@ Click a demo preset (Rainey St bar, Mueller Tex-Mex, SoCo vintage) or type your 
 
 - `npm run mock` runs with fake Claude and fake Tavily (no keys, obvious `[MOCK]` data), for UI work.
 - Each successful live run is saved to `replays/`. Use **Replay a saved run** in the UI to play it back at 3× speed. That is the safety net if the venue Wi-Fi dies during the demo.
-- Model defaults to `claude-opus-5-5`; set `CLAUDE_MODEL` in `.env` to change it. Server-side refusal fallbacks are on; set `DISABLE_FALLBACKS=1` to turn them off.
+- Model defaults to `claude-sonnet-5-5`; set `CLAUDE_MODEL` in `.env` to change it. `lib/budget.js` tracks spend and, if you set `BUDGET_USD` (e.g. 50 for a capped key), stops calls once the day reaches it; unset means no cap. Opus is blocked unless `ALLOW_OPUS=1`. A live run costs about $0.25. Server-side refusal fallbacks are on; set `DISABLE_FALLBACKS=1` to turn them off.
 
 ## Files
 
@@ -45,3 +63,7 @@ Click a demo preset (Rainey St bar, Mueller Tex-Mex, SoCo vintage) or type your 
 - `lib/tavily.js`: Tavily search / extract / crawl / map client
 - `lib/mock.js`: fake Claude + Tavily for `npm run mock`
 - `public/`: the War Room UI (plain HTML/CSS/JS)
+
+## Also in this repo
+
+The Python folders (`quickstart/`, `langchain-deepagents/`, `.agents/`) come from the [Tavily hackathon starter](https://github.com/lakshyaag-tavily/tavily-hackathon-starter) at commit `4ba2f8a` (MIT, see [LICENSE](LICENSE)). They are reference examples, not part of the War Room app.

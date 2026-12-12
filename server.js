@@ -3,7 +3,8 @@ import express from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runWarRoom } from "./lib/agents.js";
+import { runWarRoom, MODEL } from "./lib/agents.js";
+import { spentToday, BUDGET_USD } from "./lib/budget.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const REPLAYS = path.join(here, "replays");
@@ -26,12 +27,30 @@ function sse(res) {
   return (event) => res.write(`data: ${JSON.stringify(event)}\n\n`);
 }
 
+// Turn API failures into one short line the UI can show (full detail stays in the server log).
+function friendlyError(err) {
+  const msg = String(err?.message || err);
+  const status = err?.status;
+  if (/Daily budget reached|blocked by the budget guard/.test(msg)) return msg;
+  if (/TAVILY_API_KEY is not set/.test(msg)) return "Tavily key missing: add TAVILY_API_KEY to .env, or play a saved replay.";
+  if (/^Tavily .* (401|403)/.test(msg)) return "Tavily rejected the API key. Check TAVILY_API_KEY, or play a saved replay.";
+  if (/^Tavily .* (429|432|433)/.test(msg)) return "Tavily is rate-limited or out of credits. Play a saved replay.";
+  if (status === 401 || (!status && /api[_ -]?key|authentication/i.test(msg))) return "Claude rejected the API key. Check ANTHROPIC_API_KEY (or CLAUDE_API_KEY), or play a saved replay.";
+  if (status === 400 && /workspace/i.test(msg)) return "This Claude key needs a workspace: set ANTHROPIC_WORKSPACE_ID in .env.";
+  if (status === 429) return "Claude is rate-limiting us. Wait a minute, or play a saved replay.";
+  if (status === 529 || status >= 500) return "Claude is overloaded right now. Try again, or play a saved replay.";
+  if (/timed? ?out|ETIMEDOUT|ECONNRESET|fetch failed|ENOTFOUND/i.test(msg)) return "Network trouble reaching the APIs. Play a saved replay.";
+  return msg.length > 200 ? msg.slice(0, 200) + "..." : msg;
+}
+
 app.get("/api/config", (_req, res) => {
   res.json({
     mock: process.env.MOCK === "1",
     hasAnthropic: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
     hasTavily: !!process.env.TAVILY_API_KEY,
-    model: process.env.CLAUDE_MODEL || "claude-opus-5-5",
+    model: MODEL,
+    spentTodayUsd: Number(spentToday().toFixed(2)),
+    budgetUsd: BUDGET_USD,
   });
 });
 
@@ -54,12 +73,13 @@ app.get("/api/run", async (req, res) => {
   console.log(`[run] ${business}`);
   try {
     await runWarRoom({ business, emit });
-    const file = path.join(REPLAYS, `${slug(business)}.json`);
-    fs.writeFileSync(file, JSON.stringify({ business, savedAt: new Date().toISOString(), log }));
-    if (!closed) send({ type: "saved", replay: slug(business) });
+    // Mock runs never overwrite real replays (the offline demo safety net).
+    const id = process.env.MOCK === "1" ? `mock-${slug(business)}` : slug(business);
+    fs.writeFileSync(path.join(REPLAYS, `${id}.json`), JSON.stringify({ business, savedAt: new Date().toISOString(), log }));
+    if (!closed) send({ type: "saved", replay: id });
   } catch (err) {
     console.error("[run] failed:", err);
-    if (!closed) send({ type: "error", message: String(err?.message || err) });
+    if (!closed) send({ type: "error", message: friendlyError(err) });
   }
   if (!closed) send({ type: "end" });
   res.end();
