@@ -1,0 +1,112 @@
+{
+  "business": "Craft cocktail bar on Rainey St, Austin TX",
+  "elapsed_s": 55,
+  "output": {
+    "competitors": [
+      {
+        "area": "75 1/2 Rainey St",
+        "hours": "Mon-Thu 4pm-2am; Fri-Sun noon-2am",
+        "name": "Half Step",
+        "prices": "HH: $8 select cocktails, $2 off draft beer (one guide says $5 craft drafts); regular prices unknown",
+        "promos": "Happy hour Mon-Fri open-7pm",
+        "review_themes": "Praise: expertly built classics, house-cut ice, Esquire best-bars nod, patio, live music, Spicy Boys food truck. Complaints: unknown",
+        "source_url": "https://www.halfstepbar.com"
+      },
+      {
+        "area": "88 1/2 Rainey St",
+        "hours": "Bar Mon-Wed 4-11pm, Thu 4pm-12am, Fri 3:30pm-1am, Sat 1pm-1am, Sun 1-11pm",
+        "name": "Bar Fino",
+        "prices": "Aperitivo: $12 spritzes, $8 specialty cocktails, $3 oysters, $5 local drafts; regular unknown",
+        "promos": "Aperitivo Hour Wed-Thu 4-7pm",
+        "review_themes": "Praise: creative cocktails, serene leafy patio, strong food (burgers, tartare, steak), escape from Rainey chaos. Complaints: tiny indoor bar (90% patio)",
+        "source_url": "https://austinot.com/south-congress-happy-hour-austin"
+      },
+      {
+        "area": "91 Rainey St Ste 120",
+        "hours": "Mon-Wed 3:30-10pm; Thu-Sat 12-10pm; Sun 12-9pm",
+        "name": "Anthem",
+        "prices": "HH: $8 select cocktails & house wine, $4 sake bombs, $4 Modelo draft, snacks $6-15",
+        "promos": "HH Mon-Fri open-7pm; Sunday all-day happy hour",
+        "review_themes": "Praise: Tex-Asian menu, calm refuge from Rainey noise, good for groups. Complaints: unknown",
+        "source_url": "https://austinot.com/south-congress-happy-hour-austin"
+      },
+      {
+        "area": "609 Davis St (Rainey district)",
+        "hours": "unknown",
+        "name": "Clive Bar",
+        "prices": "HH: $5 cans, wells & champagne; $10 specialty cocktails",
+        "promos": "Happy hour until 8pm; live music",
+        "review_themes": "Praise: sophisticated vibe, rooftop deck, whiskey flights, mezcal margaritas, live country/bands. Complaints: busy/crowded",
+        "source_url": "https://happieguide.com/austin/rainey-street-happy-hours"
+      },
+      {
+        "area": "77 Rainey St",
+        "hours": "unknown",
+        "name": "Lucille Patio Lounge",
+        "prices": "unknown",
+        "promos": "unknown",
+        "review_themes": "Praise: strong cocktails, big shady backyard, dog-friendly, historic house. Complaints: unknown",
+        "source_url": "https://heyaustin.com/best-rainey-street-bars"
+      },
+      {
+        "area": "Rainey St",
+        "hours": "unknown",
+        "name": "Lustre Pearl",
+        "prices": "$4 Lone Star cans, $5 wells, $8 frozen cocktails before 8pm (district guide, combined with Clive)",
+        "promos": "Early specials, reportedly starting as early as noon",
+        "review_themes": "Praise: Rainey original, games, backyard, high energy. Complaints: rowdy, more beer than craft cocktails",
+        "source_url": "https://austinot.com/south-congress-happy-hour-austin"
+      },
+      {
+        "area": "Rainey St",
+        "hours": "unknown",
+        "name": "Augustine",
+        "prices": "unknown",
+        "promos": "unknown",
+        "review_themes": "Praise: moody, classy, photo-friendly lawn cocktails. Complaints: unknown",
+        "source_url": "https://heyaustin.com/best-rainey-street-bars"
+      }
+    ],
+    "gaps": [
+      {
+        "evidence": "Half Step HH is Mon-Fri only. Bar Fino aperitivo is Wed-Thu only. Anthem runs Sunday all-day but closes at 9pm Sunday and focuses on food and sake. No serious cocktail deal on Saturday was found.",
+        "gap": "Weekend craft-cocktail happy hour (Sat/Sun)",
+        "source_url": "https://austinot.com/south-congress-happy-hour-austin"
+      },
+      {
+        "evidence": "Anthem (the calm refuge) closes at 10pm. Bar Fino is mostly patio and closes at 11pm Mon-Wed. Half Step runs to 2am but leans toward live bands and a beer-and-shot crowd. The Infatuation describes Rainey as chaotic, with DJs blasting.",
+        "gap": "Late-night quiet, seated craft cocktails (after 10pm-2am)",
+        "source_url": "https://www.theinfatuation.com/austin/guides/rainey-street-bars-restaurants-austin"
+      },
+      {
+        "evidence": "Bar Fino's $12 spritz/$8 cocktail aperitivo is limited to Wed-Thu. Clive's and Lustre Pearl's deals are cans, wells and frozen drinks, not craft. Half Step's $8 HH is the only early-week craft option.",
+        "gap": "Monday-Tuesday premium aperitivo or cocktail deal",
+        "source_url": "https://austinot.com/south-congress-happy-hour-austin"
+      },
+      {
+        "evidence": "Bar Fino is 90% patio. Lucille is sold on its backyard, Augustine on its lawn, and Half Step on its patio and porch. Very few spots offer a cozy indoor bar seat.",
+        "gap": "Indoor, weather-proof cocktail room (winter or rain)",
+        "source_url": "https://www.theinfatuation.com/austin/guides/rainey-street-bars-restaurants-austin"
+      }
+    ],
+    "summary": "Rainey St craft-cocktail competition centers on Half Step (classic cocktails, hand-cut ice), Bar Fino (Mediterranean patio cocktails and food), Anthem (Tex-Asian, calm), Clive Bar (more upscale, live music, rooftop), plus Lucille, Lustre Pearl and Augustine. Happy hours run on weekdays and end at 7-8pm. Only Anthem has a Sunday deal, and Anthem closes at 10pm. Review themes come from editorial guides, not Yelp text, which I could not read. Regular menu prices were not verified anywhere."
+  },
+  "sources": [
+    "https://theaustinthings.com/best-bars-and-restaurants-on-rainey-street",
+    "https://heyaustin.com/best-rainey-street-bars",
+    "https://www.paseoatx.com/resources/16-best-cocktail-bars-in-downtown-austin",
+    "https://theaustinnewsletter.com/guides/rainey-street-austin",
+    "https://www.halfstepbar.com",
+    "https://www.austintexas.org/austin-insider-blog/post/around-town-rainey-street-district",
+    "https://austinot.com/south-congress-happy-hour-austin",
+    "https://www.atxweekly.com/blog/best-happy-hours-austin",
+    "https://atxfyi.com/downtown-austin-happy-hour-guide",
+    "https://happyhouraustin.buzz/category/austin-happy-hour/rainey-happy-hour",
+    "https://happyhouraustin.buzz/parlor-room",
+    "https://www.theinfatuation.com/austin/guides/rainey-street-bars-restaurants-austin",
+    "https://www.yelp.com/search?cflt=cocktailbars&find_loc=Rainey+St%2C+Austin%2C+TX+78701",
+    "https://www.theinfatuation.com/austin/reviews/anthem",
+    "https://happieguide.com/austin/rainey-street-happy-hours",
+    "https://www.yelp.com/search?find_desc=Rainey+Street+Bars&find_loc=Austin%2C+TX+78759"
+  ]
+}

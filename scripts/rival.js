@@ -13,6 +13,7 @@ import "dotenv/config";
 import fs from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { MODEL, TAVILY_TOOLS, RIVAL_SUBMIT, GATHER, runTavilyTool, sourcesFrom } from "../lib/agents.js";
+import { schemaProblems, measure, failures } from "../lib/rival-checks.js";
 
 const PRESETS = {
   rainey: "Craft cocktail bar on Rainey St, Austin TX",
@@ -76,22 +77,6 @@ async function startSession(ids) {
   }
 }
 
-// ---------- the submit check (Managed Agents custom tools have no strict mode) ----------
-const RIVAL_FIELDS = ["name", "area", "prices", "hours", "promos", "review_themes", "source_url"];
-function schemaProblems(out) {
-  const p = [];
-  if (typeof out?.summary !== "string") p.push("summary must be a string");
-  if (!Array.isArray(out?.competitors)) p.push("competitors must be an array");
-  if (!Array.isArray(out?.gaps)) p.push("gaps must be an array");
-  (out?.competitors || []).forEach((c, i) =>
-    RIVAL_FIELDS.forEach((f) => typeof c?.[f] !== "string" && p.push(`competitors[${i}].${f} must be a string`)),
-  );
-  (out?.gaps || []).forEach((g, i) =>
-    ["gap", "evidence", "source_url"].forEach((f) => typeof g?.[f] !== "string" && p.push(`gaps[${i}].${f} must be a string`)),
-  );
-  return p;
-}
-
 // ---------- run ----------
 const ids = await setup();
 const session = await startSession(ids);
@@ -121,7 +106,12 @@ async function runCall(ev) {
     }
     output = ev.input;
     console.log(`${secs()}  SUBMIT ${output.competitors.length} rivals, ${output.gaps.length} gaps`);
-    return reply(ev.id, "Received. You are done; do not call any more tools.");
+    await reply(ev.id, "Received. You are done.");
+    // The output is all we need: end the turn now instead of paying for a closing message.
+    done = true;
+    currentStream?.controller.abort();
+    await sessions.events.send(session.id, { events: [{ type: "user.interrupt" }] }).catch(() => {});
+    return;
   }
   const started = Date.now();
   const entry = { name: ev.name, input: ev.input, at_s: +((started - t0) / 1000).toFixed(1) };
@@ -176,8 +166,10 @@ const timer = setTimeout(async () => {
 }, TIME_LIMIT_MS);
 
 let kickedOff = false;
+let currentStream = null;
 while (!done) {
   const stream = await sessions.events.stream(session.id); // open before sending, so no event is missed
+  currentStream = stream;
   try {
     if (!kickedOff) {
       await sessions.events.send(session.id, {
@@ -192,7 +184,7 @@ while (!done) {
       if (done) break;
     }
   } catch (err) {
-    console.log(`${secs()}  stream dropped (${err.message}), reconnecting`);
+    if (!done) console.log(`${secs()}  stream dropped (${err.message}), reconnecting`);
   } finally {
     stream.controller.abort();
   }
@@ -200,29 +192,17 @@ while (!done) {
 clearTimeout(timer);
 await Promise.allSettled(pending);
 
-// ---------- checks against the scenarios ----------
+// ---------- checks ----------
 const elapsed = +((Date.now() - t0) / 1000).toFixed(1);
 const verified = (url) => sources.has(url);
 const rivals = output?.competitors || [];
 const gaps = output?.gaps || [];
-const checks = {
-  submitted: !!output,
-  elapsed_s: elapsed,
-  under_60s: elapsed <= 60, // CONSTR-GATHER-UNDER-60S
-  timed_out: timedOut,
-  rivals: rivals.length,
-  rivals_5_to_8: rivals.length >= 5 && rivals.length <= 8,
-  rivals_verified: rivals.filter((r) => verified(r.source_url)).length,
-  gaps: gaps.length,
-  gaps_verified: gaps.filter((g) => verified(g.source_url)).length,
-  unknown_fields: rivals.reduce((n, r) => n + RIVAL_FIELDS.filter((f) => /^unknown$/i.test(r[f]?.trim())).length, 0),
-  tavily_calls: toolLog.length,
-  tavily_errors: toolLog.filter((t) => t.error).length,
-};
+const checks = { ...measure(output, sources, elapsed), timed_out: timedOut, tavily_calls: toolLog.length, tavily_errors: toolLog.filter((t) => t.error).length };
+const failed = failures(checks);
 
 fs.mkdirSync("runs", { recursive: true });
 const file = `runs/rival-${slug}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
-fs.writeFileSync(file, JSON.stringify({ business, model: MODEL, session_id: session.id, checks, output, tool_calls: toolLog, sources: Object.fromEntries(sources) }, null, 2));
+fs.writeFileSync(file, JSON.stringify({ business, model: MODEL, session_id: session.id, checks, failed, output, tool_calls: toolLog, sources: Object.fromEntries(sources) }, null, 2));
 
 console.log("");
 if (output) {
@@ -233,4 +213,5 @@ if (output) {
 }
 console.log("\nchecks:", JSON.stringify(checks));
 console.log(`saved ${file}   ([v] = URL came back from Tavily this run)`);
-process.exit(output ? 0 : 1);
+console.log(failed.length ? `FAIL\n  - ${failed.join("\n  - ")}` : "PASS");
+process.exit(failed.length ? 1 : 0);

@@ -1,0 +1,80 @@
+{
+  "business": "Family-owned Tex-Mex restaurant in Mueller, Austin TX",
+  "elapsed_s": 33.3,
+  "output": {
+    "competitors": [
+      {
+        "area": "Mueller, 1905 Aldrich St (same neighborhood)",
+        "hours": "Sun-Thu 8am-10pm; Fri-Sat 8am-11pm (Austin Chronicle)",
+        "name": "Veracruz Fonda & Bar",
+        "prices": "unknown (Infatuation lists $$$$ tier; menu not read)",
+        "promos": "Happy hour from 3 PM: $2 off house cocktails, wine glasses, Mexican & draft beers, botanas, antojitos; free botana with each round of drinks",
+        "review_themes": "Praise: breakfast tacos/migas, mole enchiladas w/ plantains, ceviche, cocktails, lively family-friendly vibe, patio, quick seating. Complaints: long waits/mixed-up orders reported at opening",
+        "source_url": "https://www.austinchronicle.com/food/restaurant-review-veracruz-fonda-and-bar-12944519"
+      },
+      {
+        "area": "Cherrywood, 2901 Manor Rd (~1.5 mi)",
+        "hours": "Mon-Thu 11am-9pm; Fri-Sat 11am-10pm; Sun 10am-9pm",
+        "name": "Santa Catarina - Cherrywood",
+        "prices": "OpenTable: $30 and under per person; HH $8 agave margaritas, $7 guacamole & quesadillas",
+        "promos": "Happy hour daily 4-6 PM ($8 agave margaritas, $7 guac & quesadillas, more)",
+        "review_themes": "Praise: textbook Tex-Mex done well, grilled fish, flautas, enchiladas, in-house tortillas; HH draws locals & office workers. Complaint: drab exterior ('dental office' look)",
+        "source_url": "https://www.santacatarinarestaurant.com"
+      },
+      {
+        "area": "Hyde Park, 4215 Duval St (~2 mi)",
+        "hours": "unknown",
+        "name": "Curra's Hyde Park",
+        "prices": "unknown",
+        "promos": "Happy hour specials exist (details unverified)",
+        "review_themes": "Praise: pastor enchiladas smothered in sauce and cheese, good service, happy hour; 'decent Tex-Mex'",
+        "source_url": "https://www.yelp.com/biz/curra-s-hyde-park-austin-2"
+      }
+    ],
+    "gaps": [
+      {
+        "evidence": "Veracruz HH = $2 off cocktails/wine/beer + free botana with drink rounds; Santa Catarina HH = $8 margaritas, $7 guac/quesadillas; Curra's HH noted only for drinks/enchiladas. None showed a kids-eat or family-platter deal in results.",
+        "gap": "Weekday late-afternoon family/kids deal: happy hours nearby are all drink-led (adult), nothing targeting families with kids after school/park time",
+        "source_url": "https://www.santacatarinarestaurant.com"
+      },
+      {
+        "evidence": "Veracruz closes 11pm Fri-Sat, 10pm otherwise; Santa Catarina closes 10pm Fri-Sat, 9pm other nights.",
+        "gap": "Late-night Tex-Mex after 10-11pm on weekends",
+        "source_url": "https://www.austinchronicle.com/food/restaurant-review-veracruz-fonda-and-bar-12944519"
+      },
+      {
+        "evidence": "Veracruz (only independent in Mueller) is Veracruz-regional (ceviche, mole, tamales), not classic Tex-Mex; Santa Catarina is 'interior Mexico'-styled in Cherrywood, not Mueller.",
+        "gap": "Classic family-style Tex-Mex platters (fajitas/combo plates) at a neighborhood price in Mueller itself",
+        "source_url": "https://www.santacatarinarestaurant.com"
+      }
+    ],
+    "summary": "Only one independent Mexican rival found in Mueller (Veracruz Fonda & Bar), so search widened to ~2 mi (Cherrywood, Hyde Park). Dropped chains: Chuy's Mueller (2027 Aldrich, weekday HH 3-6 with $5 chips n dips \u2014 biggest direct threat but a chain), Torchy's Mueller. Dropped Julio's Cafe (Hyde Park) for no actionable prices/hours/promos; Matt's El Rancho too far (South Lamar). Only 3 qualifying rivals verified \u2014 fewer than 5; more research needed."
+  },
+  "sources": [
+    "https://mattselrancho.com",
+    "https://alexreichek.com/best-tex-mex-mexican-restaurants-austin",
+    "https://www.theinfatuation.com/austin/guides/best-mexican-restaurants-austin",
+    "https://www.hungryfoody.com/us/city-austin-tx/mexican-restaurant",
+    "https://www.statesman.com/story/entertainment/dining/2024/02/21/chuys-austin-restaurants-tex-mex-mueller-neighborhood/72685342007",
+    "https://www.tripadvisor.com/ShowTopic-g30196-i229-k8114411-Best_restaurants_for_Tex_Mex_BBQ_and_fine_dining-Austin_Texas.html",
+    "https://www.dallasnews.com/entertainment/dining/article/austin-cinco-de-mayo-happy-hour-cheap-margaritas-22234959.php",
+    "https://seekaustin.com/food-drink/best-happy-hours-in-austin-downtown",
+    "https://happieguide.com/austin/mueller-happy-hours",
+    "https://m.chuys.com/locations/tx/austin/austin-tx-mueller/6100",
+    "https://www.austinchronicle.com/food/restaurant-review-veracruz-fonda-and-bar-12944519",
+    "https://veracruz-fonda-and-bar.menu-world.com",
+    "https://theinfatuation.com/austin/reviews/veracruz-fonda-and-bar",
+    "https://wanderlog.com/place/details/6336681/veracruz-fonda-and-bar",
+    "https://sunnewsaustin.com/2023/04/19/veracruz-fonda-bar-grand-opening-in-mueller",
+    "https://www.opentable.com/r/santa-catarina-cherrywood-austin",
+    "https://www.santacatarinarestaurant.com",
+    "https://happyhourfriends.com/tx/austin/venue/santa-catarina-mexican-restaurant-cherrywood",
+    "https://www.corner.inc/place/pMrtiPWaJoeb",
+    "https://theinfatuation.com/austin/reviews/santa-catarina-cherrywood",
+    "https://firmania.com/austin/santa-catarina-mexican-restaurant-cherrywood-19489728",
+    "https://www.theinfatuation.com/austin/guides/best-tex-mex-restaurants-austin",
+    "https://www.yelp.com/biz/curra-s-hyde-park-austin-2",
+    "https://www.berbasgroup.com/post/7-best-restaurants-in-hyde-park-austin-a-food-lover-s-guide",
+    "https://www.theinfatuation.com/austin/reviews/julios-cafe"
+  ]
+}
