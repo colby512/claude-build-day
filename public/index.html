@@ -6,28 +6,36 @@
   <title>Event Radar War Room</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="topstrip"><span>Vol. I · No. 1</span><span>Austin, Texas</span><span>Price: one good idea</span></div>
   <header class="mast">
+    <figure class="ear ear-l">
+      <img id="ear-place" src="art/place-capitol.svg" alt="" />
+      <figcaption id="cap-place">Downtown Austin · illustration</figcaption>
+    </figure>
     <div class="mast-l">
       <div class="dateline"><span>Austin</span> · <span id="edition-date"></span> · <span>Claude × Tavily</span></div>
       <h1>The Event Radar <em>War Room</em></h1>
       <p class="motto">Live local intel for Main Street. Agents search, argue, and ship one move.</p>
-    </div>
-    <div class="mast-r">
-      <nav class="phases">
-        <span class="phase" data-p="gather">Gather</span><i>·</i>
-        <span class="phase" data-p="debate">Debate</span><i>·</i>
-        <span class="phase" data-p="ship">Ship</span>
-      </nav>
-      <div class="meters">
-        <div class="meter"><b id="m-calls">0</b><span>Tavily calls</span></div>
-        <div class="meter"><b id="m-sources">0</b><span>sources read</span></div>
+      <div class="mast-r">
+        <nav class="phases">
+          <span class="phase" data-p="gather">Gather</span><i>·</i>
+          <span class="phase" data-p="debate">Debate</span><i>·</i>
+          <span class="phase" data-p="ship">Ship</span>
+        </nav>
+        <div class="meters">
+          <div class="meter"><b id="m-calls">0</b><span>Tavily calls</span></div>
+          <div class="meter"><b id="m-sources">0</b><span>sources read</span></div>
+        </div>
       </div>
     </div>
+    <figure class="ear ear-r">
+      <img id="ear-style" src="art/style-storefront.svg" alt="" />
+      <figcaption id="cap-style">Local business · illustration</figcaption>
+    </figure>
   </header>
 
   <section class="controls">

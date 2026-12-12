@@ -217,8 +217,29 @@ function finish() {
   $("#go").disabled = false;
 }
 
+// Pick the place and business-style illustrations from what the user typed.
+const PLACES = [
+  { re: /rainey/i, file: "place-rainey.svg", label: "Rainey Street" },
+  { re: /mueller/i, file: "place-mueller.svg", label: "Mueller" },
+  { re: /congress|soco/i, file: "place-congress.svg", label: "South Congress" },
+];
+const STYLES = [
+  { re: /cocktail|bar\b|lounge|pub|brew/i, file: "style-bar.svg", label: "Cocktail bar" },
+  { re: /taco|tex-?mex|mexican|taqueria|food truck/i, file: "style-taco.svg", label: "Tex-Mex kitchen" },
+  { re: /vintage|boutique|clothing|thrift/i, file: "style-vintage.svg", label: "Vintage boutique" },
+];
+function setArt(business = "") {
+  const place = PLACES.find((p) => p.re.test(business)) || { file: "place-capitol.svg", label: "Downtown Austin" };
+  const style = STYLES.find((s) => s.re.test(business)) || { file: "style-storefront.svg", label: "Local business" };
+  $("#ear-place").src = "art/" + place.file;
+  $("#cap-place").textContent = place.label + " · illustration";
+  $("#ear-style").src = "art/" + style.file;
+  $("#cap-style").textContent = style.label + " · illustration";
+}
+
 function start(url) {
   if (es) es.close();
+  setArt($("#business").value);
   reset();
   document.body.classList.add("running");
   $("#go").disabled = true;
@@ -255,6 +276,7 @@ async function loadReplays() {
 
 $("#edition-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 reset();
+setArt("");
 loadReplays();
 fetch("/api/config").then((r) => r.json()).then((c) => {
   if (c.mock) banner("MOCK mode: fake data, no API calls. Unset MOCK and add keys to .env for the real thing.");
