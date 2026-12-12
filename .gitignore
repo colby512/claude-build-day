@@ -4,3 +4,9 @@ replays/*.json
 !replays/.gitkeep
 .spend.json*
 !replays/craft-cocktail-bar-on-rainey-st-austin-tx.json
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.tavily/
+.DS_Store
