@@ -5,6 +5,7 @@ uv sync                      # once (adds fastapi + uvicorn)
 cp .env.example .env         # add ANTHROPIC_API_KEY and TAVILY_API_KEY
 uv run uvicorn server:app --app-dir warroom --reload   # open http://localhost:8000
 uv run python warroom/budget.py                         # today's estimated spend
+uv run python warroom/smoke.py scout                    # one agent, real APIs, Sonnet 5.5, prints cost
 ```
 
 - **Budget guard:** every Claude and Tavily call is estimated into `warroom/budget/<date>.json`; runs are refused past `DAILY_CAP_USD` (default 50). It is an estimate, so also set a real spend limit in the Anthropic Console and on app.tavily.com.
