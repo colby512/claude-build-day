@@ -1,0 +1,13 @@
+[
+ {"agent": "scout", "type": "status", "payload": "working"},
+ {"agent": "scout", "type": "search", "payload": {"query": "Rainey St Austin events this week"}},
+ {"agent": "rival_spy", "type": "search", "payload": {"query": "best craft cocktail bar Rainey St Austin"}},
+ {"agent": "ally_finder", "type": "search", "payload": {"query": "taco truck Rainey St Austin"}},
+ {"agent": "scout", "type": "finding", "payload": {"events": [{"name": "Example tech meetup", "dates": "Dec 15", "why_it_matters": "300 attendees nearby after 6 PM", "sources": ["S1"]}]}},
+ {"agent": "rival_spy", "type": "finding", "payload": {"competitors": [{"name": "Example Bar", "prices": [{"item": "Old Fashioned", "usd": 14}], "hours": "4 PM-2 AM", "sources": ["S2"]}], "gaps": [{"gap": "No quiet late-night food option", "evidence": "reviews", "sources": ["S2"]}]}},
+ {"agent": "ally_finder", "type": "finding", "payload": {"allies": [{"name": "Example Tacos", "category": "taco truck", "collab_idea": "Late-night taco + cocktail bundle", "sources": ["S3"]}]}},
+ {"agent": "strategist", "type": "debate", "payload": {"move": "Friday taco + cocktail bundle with Example Tacos", "when": "Fri 6 PM", "why_now": [{"claim": "Meetup ends 8 PM", "sources": ["S1"]}]}},
+ {"agent": "skeptic", "type": "debate", "payload": {"objections": [{"id": "O1", "objection": "Meetup runs late, 6 PM is too early", "severity": "medium", "fix": "Start at 9 PM", "sources": ["S1"]}], "verdict": "revise"}},
+ {"agent": "strategist", "type": "move", "payload": {"resolved": "Resolved: run the bundle Friday from 9 PM.", "title": "Late-night taco bundle", "what": "Cocktail + 2 tacos for $18", "when": "Fri 9 PM", "partner": "Example Tacos", "first_step_today": "DM Example Tacos on Instagram", "watch_out": ["Rain forecast Friday"], "sources": ["S1", "S3"]}},
+ {"agent": "system", "type": "sources", "payload": [{"id": "S1", "url": "https://example.com/1", "title": "Example event"}, {"id": "S2", "url": "https://example.com/2", "title": "Example review"}, {"id": "S3", "url": "https://example.com/3", "title": "Example tacos"}]}
+]
