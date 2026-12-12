@@ -51,10 +51,10 @@ Owners of small bars, restaurants and shops decide on happy hours, specials and 
 
 Type in a business, for example "craft cocktail bar on Rainey St, Austin", and watch the agents work live in the browser:
 
-1. **Gather.** Three research agents run in parallel, each with its own Claude tool loop over live Tavily calls:
-   - **Scout** finds events, road closures and weather for the next ~10 days.
+1. **Gather.** Three research agents run in parallel on live Tavily data:
+   - **Scout** finds events, road closures and weather for the next ~10 days. It runs a fixed set of seed searches, then Claude reads the results, optionally extracts a few pages, and files the radar.
    - **Rival Spy** profiles 5 to 8 nearby competitors (prices, hours, promos, review themes) and the gaps nobody fills. It reads menu images with Claude vision when prices only exist in a photo.
-   - **Ally Finder** finds non-competing neighbors who share the same customers, as partnership candidates.
+   - **Ally Finder** finds non-competing neighbors who share the same customers, as partnership candidates. Same pattern as Scout: seed searches by partner category, one Claude extract round, then a competitor filter.
 2. **Debate.** The **Strategist** proposes one move. The **Skeptic** attacks it and fact-checks with its own Tavily searches. The Strategist then resolves the objections into a stronger plan.
 3. **Ship.** One **"The move"** card: the play, the partner, the timing, first steps, risks handled, and receipts. A receipt turns green only when its URL actually came back in a Tavily result during this run, so the owner can see what is verified.
 
@@ -65,11 +65,11 @@ A live run takes about 66 seconds and costs about $0.22 in API usage.
 ### How we use Claude
 
 - **Claude Sonnet 5.5** (`claude-sonnet-5-5`) powers all five agents through the Messages API.
-- **Tool use:** each gather agent runs its own agentic loop. Claude picks which Tavily searches, extracts and crawls to run, reads the results, and decides when it has enough. It finishes by calling a strict `submit_*` tool whose schema forces structured findings with a `source_url` on every item.
+- **Tool use:** Rival Spy and the Skeptic run their own agentic loops: Claude picks which Tavily searches, extracts and crawls to run, reads the results, and decides when it has enough. Scout and Ally Finder start from fixed seed searches (fast and predictable), then give Claude a Tavily extract tool. Every agent finishes by calling a strict `submit_*` tool whose schema requires a `source_url` on every item, and items whose URL Tavily never returned are dropped.
 - **Structured outputs:** the Strategist's proposal and final resolution use JSON-schema output formats, so the UI always gets a well-formed move card.
 - **Vision:** Rival Spy has a `read_menu_image` tool that sends menu photos found by Tavily to Claude to pull out prices and specials.
 - **Multi-agent debate:** a separate Skeptic agent with its own tools critiques the plan, which catches unrealistic or unsupported ideas before they reach the owner.
-- **Reliability and cost:** server-side fallbacks keep a run alive through transient model errors. A budget guard prices every call from its token usage, stops new calls at a $50/day cap, and blocks Opus unless explicitly allowed.
+- **Reliability and cost:** server-side fallbacks keep a run alive through transient model errors. A budget guard prices every call from its token usage, can stop new calls at a daily cap (`BUDGET_USD`, e.g. 50), and blocks Opus unless explicitly allowed.
 
 ### How we use Tavily
 
@@ -77,7 +77,7 @@ A live run takes about 66 seconds and costs about $0.22 in API usage.
 |---|---|---|
 | `search` (with `topic: news` and `time_range` for recency) | Scout, Rival Spy, Ally Finder, Skeptic | Live local discovery and fact-checking |
 | `extract` | Gather agents | Real prices, hours and dates from menus, listings and review pages, plus menu image URLs for vision |
-| `crawl` | Gather agents | Walk a competitor's or district's site for specials and calendar pages |
+| `crawl` | Rival Spy | Walk a competitor's site for specials and menu pages |
 
 Every Tavily call and its sources stream to the UI, and every URL Tavily returns is recorded so the final receipts can be checked against what was really seen. Firecrawl is an optional fallback for pages Tavily can't extract.
 
@@ -88,11 +88,11 @@ Every Tavily call and its sources stream to the UI, and every URL Tavily returns
     |  GET /api/run?business=...        (Server-Sent Events stream)
     v
  Node + Express server (server.js)
-    |  budget guard ($50/day) . replay recorder . replay playback
+    |  budget guard (optional daily cap) . replay recorder . replay playback
     v
  runWarRoom pipeline (lib/agents.js)
     |
-    |  1. GATHER (in parallel, each a Claude tool loop)
+    |  1. GATHER (in parallel: seed searches + Claude tool use)
     |     Scout --------\
     |     Rival Spy -----+--> Tavily search / extract / crawl
     |     Ally Finder --/     (+ Claude vision on menu images,
