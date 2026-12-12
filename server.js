@@ -3,7 +3,7 @@ import express from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runWarRoom, MODEL } from "./lib/agents.js";
+import { runWarRoom, MODEL, GATHER_MODEL, DEBATE_MODEL } from "./lib/agents.js";
 import { spentToday, BUDGET_USD } from "./lib/budget.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -49,6 +49,8 @@ app.get("/api/config", (_req, res) => {
     hasAnthropic: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
     hasTavily: !!process.env.TAVILY_API_KEY,
     model: MODEL,
+    gatherModel: GATHER_MODEL,
+    debateModel: DEBATE_MODEL,
     spentTodayUsd: Number(spentToday().toFixed(2)),
     budgetUsd: BUDGET_USD,
   });
