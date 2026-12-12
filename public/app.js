@@ -101,13 +101,37 @@ function addFeed(agent, html, cls = "") {
   return li;
 }
 
+// A short phrase: cut at the first comma, colon or bracket, so it reads as a label.
+const clause = (s, max = 60) => {
+  const t = String(s ?? "").trim().replace(/\s+/g, " ");
+  let x = t.split(/[,;:(—–]|\.\s/)[0].replace(/\.$/, "").trim();
+  if (x.length > max) x = x.slice(0, max).replace(/\s+\S*$/, "");
+  return x;
+};
+// The headline: the most useful takeaway from each agent's own results.
+const takeaway = (agent, d, summary) => {
+  if (agent === "scout") {
+    const titles = (d.items || []).slice(0, 2).map((i) => clause(i.title, 40)).filter(Boolean);
+    return titles.length ? titles.join(" + ") : firstSentence(summary);
+  }
+  if (agent === "rival") {
+    const gap = (d.gaps || [])[0];
+    if (gap) return `Gap: ${clause(gap.gap, 60)}`;
+    const c = d.competitors || [];
+    return c.length ? `${c.length} rivals, closest is ${clause(c[0].name, 30)}` : firstSentence(summary);
+  }
+  if (agent === "ally") {
+    const a = (d.allies || [])[0];
+    return a ? `${clause(a.name, 40)}: ${clause(a.partnership_idea, 48)}` : firstSentence(summary);
+  }
+  return firstSentence(summary);
+};
+
 function renderFindings(agent, d) {
   const art = $(AGENT_EL[agent]);
   const summary = d.summary || "Filed.";
-  const head = firstSentence(summary);
-  $(".hed", art).textContent = head;
-  // The body repeats only what the headline left out.
-  const rest = head.endsWith("…") ? summary : summary.slice(head.length).trim();
+  // The body shows the full summary, clipped with "more".
+  const rest = summary;
   let items = [];
   if (agent === "scout") {
     items = (d.items || []).map((i) => `<div class="item ${esc(i.kind)}"><span class="pill">${esc(i.kind)}</span><b>${esc(i.title)}</b>${rcpt(i.source_url)}
@@ -120,6 +144,7 @@ function renderFindings(agent, d) {
     items = (d.allies || []).map((a) => `<div class="item"><b>${esc(a.name)}</b>${rcpt(a.source_url)} <span class="pill">${esc(a.type)}</span>
       <div class="meta">Shared customers: ${esc(a.shared_customers)}</div><div>💡 ${esc(a.partnership_idea)}</div></div>`);
   }
+  $(".hed", art).textContent = takeaway(agent, d, summary);
   $(".findings", art).innerHTML = (rest ? `<p class="sum">${clipped(rest)}</p>` : "") + capList(items, 3);
 }
 
