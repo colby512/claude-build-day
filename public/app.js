@@ -11,10 +11,9 @@ function reset() {
   state = { calls: 0, seen: new Set(), receiptNo: new Map(), toolEls: new Map() };
   $("#m-calls").textContent = "0";
   $("#m-sources").textContent = "0";
-  document.querySelectorAll(".agent").forEach((a) => { a.className = "agent"; $(".feed", a).innerHTML = ""; $(".findings", a).innerHTML = ""; });
+  document.querySelectorAll(".agent").forEach((a) => { a.className = "agent"; $(".feed", a).innerHTML = ""; $(".findings", a).innerHTML = ""; $(".hed", a).textContent = "Awaiting the wire…"; });
   document.querySelectorAll(".phase").forEach((p) => (p.className = "phase"));
   $("#thread").innerHTML = "";
-  $("#debate").hidden = true;
   $("#move").hidden = true;
   $("#move").innerHTML = "";
   banner("");
@@ -83,7 +82,9 @@ function addFeed(agent, html, cls = "") {
 
 function renderFindings(agent, d) {
   const el = $(".findings", $(AGENT_EL[agent]));
-  let h = d.summary ? `<p class="sum">${esc(d.summary)}</p>` : "";
+  // The agent's summary becomes the story's headline.
+  $(".hed", $(AGENT_EL[agent])).textContent = d.summary || "Filed.";
+  let h = "";
   if (agent === "scout") {
     h += (d.items || []).map((i) => `<div class="item ${esc(i.kind)}"><span class="pill">${esc(i.kind)}</span><b>${esc(i.title)}</b>${rcpt(i.source_url)}
       <div class="meta">${esc(i.when)} · ${esc(i.where)}</div><div>${esc(i.impact)}</div></div>`).join("");
@@ -110,7 +111,7 @@ function addBubble(cls, html) {
 
 function typing(cls, who) {
   removeTyping();
-  addBubble(`${cls} typing`, `<div class="who">${who}</div>thinking…`).id = "typing";
+  addBubble(`${cls} typing`, `<div class="who">${who}</div>drafting…`).id = "typing";
 }
 function removeTyping() { $("#typing")?.remove(); }
 
@@ -125,7 +126,7 @@ function renderDebate(speaker, d) {
       <ul>${(d.objections || []).map((o) => `<li><span class="pill">${esc(o.type.replace("_", " "))}</span>${esc(o.point)}${rcpt(o.source_url)}</li>`).join("")}</ul>`);
     typing("resolved", "Strategist · revising");
   } else if (speaker === "resolved") {
-    addBubble("resolved", `<div class="who">Resolved</div><h5>${esc(d.resolved)}</h5>
+    addBubble("resolved", `<div class="who">Resolved</div><h5>${esc(String(d.resolved || "").replace(/^resolved:\s*/i, ""))}</h5>
       <ul>${(d.changes || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`);
   }
 }
@@ -134,7 +135,7 @@ function renderMove(m) {
   const el = $("#move");
   el.hidden = false;
   const receipts = (m.receipts || []).filter((r) => safeUrl(r.url));
-  el.innerHTML = `<h3>🎯 The move</h3>
+  el.innerHTML = `<h3>🎯 The move · front page</h3>
     <h2>${esc(m.headline)}</h2>
     <p class="play">${esc(m.the_play)}</p>
     <div class="grid">
@@ -160,6 +161,7 @@ function handle(ev) {
     case "agent_status":
       if (AGENT_EL[ev.agent]) {
         $(AGENT_EL[ev.agent]).className = `agent ${ev.status}`;
+        if (ev.status === "running") $(".hed", $(AGENT_EL[ev.agent])).textContent = "Filing from the field…";
         if (ev.status === "error") addFeed(ev.agent, `⚠ ${esc(ev.error)}`, "thought");
       }
       break;
@@ -252,6 +254,7 @@ async function loadReplays() {
   sel.innerHTML = `<option value="">▶ Replay a saved run…</option>` + list.map((r) => `<option value="${esc(r.id)}">${esc(r.business)}</option>`).join("");
 }
 
+$("#edition-date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 reset();
 loadReplays();
 fetch("/api/config").then((r) => r.json()).then((c) => {

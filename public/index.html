@@ -4,21 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Event Radar War Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <div class="radar"><span></span></div>
-      <div>
-        <h1>Event Radar <em>War Room</em></h1>
-        <p class="tag">Live local intel for Main Street. Agents search, argue, and ship one move.</p>
-      </div>
+  <header class="mast">
+    <div class="mast-l">
+      <div class="dateline"><span>Austin</span> · <span id="edition-date"></span> · <span>Claude × Tavily</span></div>
+      <h1>The Event Radar <em>War Room</em></h1>
+      <p class="motto">Live local intel for Main Street. Agents search, argue, and ship one move.</p>
     </div>
-    <div class="meters">
-      <div class="meter"><b id="m-calls">0</b><span>Tavily calls</span></div>
-      <div class="meter"><b id="m-sources">0</b><span>sources read</span></div>
-      <div class="powered">Claude <i>×</i> Tavily</div>
+    <div class="mast-r">
+      <nav class="phases">
+        <span class="phase" data-p="gather">Gather</span><i>·</i>
+        <span class="phase" data-p="debate">Debate</span><i>·</i>
+        <span class="phase" data-p="ship">Ship</span>
+      </nav>
+      <div class="meters">
+        <div class="meter"><b id="m-calls">0</b><span>Tavily calls</span></div>
+        <div class="meter"><b id="m-sources">0</b><span>sources read</span></div>
+      </div>
     </div>
   </header>
 
@@ -28,7 +35,7 @@
       <button id="go" type="submit">Convene the war room</button>
     </form>
     <div class="presets">
-      <span class="label">Demo presets</span>
+      <span class="label">Today's beats</span>
       <button type="button" class="chip" data-b="Craft cocktail bar on Rainey St, Austin TX">🍸 Rainey St bar</button>
       <button type="button" class="chip" data-b="Family-owned Tex-Mex restaurant in Mueller, Austin TX">🌮 Mueller Tex-Mex</button>
       <button type="button" class="chip" data-b="Vintage clothing boutique on South Congress Ave (SoCo), Austin TX">🧥 SoCo vintage</button>
@@ -38,37 +45,35 @@
     <div id="banner" class="banner" hidden></div>
   </section>
 
-  <nav class="phases">
-    <div class="phase" data-p="gather"><span>1</span>Gather<small>Tavily search · extract · crawl</small></div>
-    <div class="phase" data-p="debate"><span>2</span>Debate<small>Strategist vs Skeptic</small></div>
-    <div class="phase" data-p="ship"><span>3</span>Ship<small>The move</small></div>
-  </nav>
-
-  <main>
-    <section class="agents">
+  <main class="paper">
+    <section class="stories">
       <article class="agent" id="a-scout">
-        <header><div class="icon">📡</div><div><h2>Scout</h2><p>Events, closures, weather</p></div><i class="dot"></i></header>
+        <header><div class="kick">📡 The Scout reports <i class="dot"></i></div><p class="beat">Events, closures, weather</p></header>
+        <h2 class="hed">Awaiting the wire…</h2>
         <ol class="feed"></ol><div class="findings"></div>
       </article>
       <article class="agent" id="a-rival">
-        <header><div class="icon">🕵️</div><div><h2>Rival Spy</h2><p>Competitors, prices, gaps</p></div><i class="dot"></i></header>
+        <header><div class="kick">🕵️ Rival Spy <i class="dot"></i></div><p class="beat">Competitors, prices, gaps</p></header>
+        <h2 class="hed">Awaiting the wire…</h2>
         <ol class="feed"></ol><div class="findings"></div>
       </article>
       <article class="agent" id="a-ally">
-        <header><div class="icon">🤝</div><div><h2>Ally Finder</h2><p>Partners who share your customers</p></div><i class="dot"></i></header>
+        <header><div class="kick">🤝 Ally Finder <i class="dot"></i></div><p class="beat">Partners who share your customers</p></header>
+        <h2 class="hed">Awaiting the wire…</h2>
         <ol class="feed"></ol><div class="findings"></div>
       </article>
-    </section>
 
-    <section class="debate" id="debate" hidden>
-      <h3>The debate</h3>
-      <div class="thread" id="thread"></div>
+      <section class="debate" id="debate">
+        <header><div class="kick">⚔ The Debate</div><p class="beat">Strategist vs Skeptic</p></header>
+        <p class="empty" id="debate-empty">The editorial board convenes once the reporters file.</p>
+        <div class="thread" id="thread"></div>
+      </section>
     </section>
 
     <section class="move" id="move" hidden></section>
   </main>
 
-  <footer>Every claim links to the page Tavily pulled it from. Green receipts were seen live in this run.</footer>
+  <footer>Numbered receipts link to the page Tavily pulled each claim from. <b class="g">Green</b> receipts were seen live in this run.</footer>
   <script src="app.js"></script>
 </body>
 </html>
