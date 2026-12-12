@@ -1,0 +1,259 @@
+// War Room front end: renders the SSE event stream from /api/run (or /api/replay).
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const domain = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
+
+let es = null;
+let state;
+let replayList = [];
+function reset() {
+  state = { calls: 0, seen: new Set(), receiptNo: new Map(), toolEls: new Map() };
+  $("#m-calls").textContent = "0";
+  $("#m-sources").textContent = "0";
+  document.querySelectorAll(".agent").forEach((a) => { a.className = "agent"; $(".feed", a).innerHTML = ""; $(".findings", a).innerHTML = ""; });
+  document.querySelectorAll(".phase").forEach((p) => (p.className = "phase"));
+  $("#thread").innerHTML = "";
+  $("#debate").hidden = true;
+  $("#move").hidden = true;
+  $("#move").innerHTML = "";
+  banner("");
+}
+
+function banner(msg, err = false) {
+  const b = $("#banner");
+  b.hidden = !msg;
+  b.textContent = msg;
+  b.className = "banner" + (err ? " err" : "");
+}
+
+// Receipt link: numbered per URL, green if Tavily returned that URL in this run.
+function rcpt(url) {
+  const u = safeUrl(url);
+  if (!u) return "";
+  if (!state.receiptNo.has(u)) state.receiptNo.set(u, state.receiptNo.size + 1);
+  const ok = state.seen.has(u) ? " ok" : "";
+  return `<a class="rcpt${ok}" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(domain(u))}">${state.receiptNo.get(u)}</a>`;
+}
+
+const AGENT_EL = { scout: "#a-scout", rival: "#a-rival", ally: "#a-ally" };
+const TOOL_LABEL = { tavily_search: "SEARCH", tavily_extract: "EXTRACT", tavily_crawl: "CRAWL" };
+
+function setPhase(p) {
+  const order = ["gather", "debate", "ship"];
+  const idx = p === "done" ? 3 : order.indexOf(p);
+  document.querySelectorAll(".phase").forEach((el) => {
+    const i = order.indexOf(el.dataset.p);
+    el.className = "phase" + (i < idx ? " done" : i === idx ? " active" : "");
+  });
+}
+
+function toolText(tool, input) {
+  if (tool === "tavily_search") return `"${input.query}"${input.time_range ? ` · ${input.time_range}` : ""}`;
+  if (tool === "tavily_extract") return (input.urls || []).map(domain).join(", ");
+  if (tool === "tavily_crawl") return `${domain(input.url)}${input.instructions ? ` · ${input.instructions}` : ""}`;
+  return JSON.stringify(input);
+}
+
+// Skeptic's fact-checks show up inside the debate thread.
+function feedFor(agent) {
+  if (AGENT_EL[agent]) return $(".feed", $(AGENT_EL[agent]));
+  let f = $("#skeptic-feed");
+  if (!f) {
+    $("#debate").hidden = false;
+    const b = document.createElement("div");
+    b.className = "bubble skeptic";
+    b.innerHTML = `<div class="who">Skeptic · fact-checking with Tavily</div><ol class="feed" id="skeptic-feed"></ol>`;
+    $("#thread").appendChild(b);
+    f = $("#skeptic-feed");
+  }
+  return f;
+}
+
+function addFeed(agent, html, cls = "") {
+  const feed = feedFor(agent);
+  const li = document.createElement("li");
+  li.className = cls;
+  li.innerHTML = html;
+  feed.appendChild(li);
+  feed.scrollTop = feed.scrollHeight;
+  return li;
+}
+
+function renderFindings(agent, d) {
+  const el = $(".findings", $(AGENT_EL[agent]));
+  let h = d.summary ? `<p class="sum">${esc(d.summary)}</p>` : "";
+  if (agent === "scout") {
+    h += (d.items || []).map((i) => `<div class="item ${esc(i.kind)}"><span class="pill">${esc(i.kind)}</span><b>${esc(i.title)}</b>${rcpt(i.source_url)}
+      <div class="meta">${esc(i.when)} · ${esc(i.where)}</div><div>${esc(i.impact)}</div></div>`).join("");
+  } else if (agent === "rival") {
+    h += (d.competitors || []).map((c) => `<div class="item"><b>${esc(c.name)}</b>${rcpt(c.source_url)} <span class="meta">${esc(c.area)}</span>
+      <div class="meta">💲 ${esc(c.prices)} · 🕐 ${esc(c.hours)}</div><div>🎟 ${esc(c.promos)}</div><div class="meta">💬 ${esc(c.review_themes)}</div></div>`).join("");
+    if ((d.gaps || []).length) h += `<h4>Gaps nobody fills</h4>` + d.gaps.map((g) => `<div class="item gap"><b>${esc(g.gap)}</b>${rcpt(g.source_url)}<div class="meta">${esc(g.evidence)}</div></div>`).join("");
+  } else if (agent === "ally") {
+    h += (d.allies || []).map((a) => `<div class="item"><b>${esc(a.name)}</b>${rcpt(a.source_url)} <span class="pill">${esc(a.type)}</span>
+      <div class="meta">Shared customers: ${esc(a.shared_customers)}</div><div>💡 ${esc(a.partnership_idea)}</div></div>`).join("");
+  }
+  el.innerHTML = h;
+}
+
+function addBubble(cls, html) {
+  $("#debate").hidden = false;
+  const b = document.createElement("div");
+  b.className = `bubble ${cls}`;
+  b.innerHTML = html;
+  $("#thread").appendChild(b);
+  b.scrollIntoView({ behavior: "smooth", block: "center" });
+  return b;
+}
+
+function typing(cls, who) {
+  removeTyping();
+  addBubble(`${cls} typing`, `<div class="who">${who}</div>thinking…`).id = "typing";
+}
+function removeTyping() { $("#typing")?.remove(); }
+
+function renderDebate(speaker, d) {
+  removeTyping();
+  if (speaker === "strategist") {
+    addBubble("strategist", `<div class="who">Strategist · proposes</div><h5>${esc(d.move_title)}</h5><div>${esc(d.proposal)}</div>
+      <ul>${(d.rationale || []).map((r) => `<li>${esc(r.point)}${rcpt(r.source_url)}</li>`).join("")}</ul>`);
+    typing("skeptic", "Skeptic");
+  } else if (speaker === "skeptic") {
+    addBubble("skeptic", `<div class="who">Skeptic · objects</div><h5>${esc(d.verdict)}</h5>
+      <ul>${(d.objections || []).map((o) => `<li><span class="pill">${esc(o.type.replace("_", " "))}</span>${esc(o.point)}${rcpt(o.source_url)}</li>`).join("")}</ul>`);
+    typing("resolved", "Strategist · revising");
+  } else if (speaker === "resolved") {
+    addBubble("resolved", `<div class="who">Resolved</div><h5>${esc(d.resolved)}</h5>
+      <ul>${(d.changes || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`);
+  }
+}
+
+function renderMove(m) {
+  const el = $("#move");
+  el.hidden = false;
+  const receipts = (m.receipts || []).filter((r) => safeUrl(r.url));
+  el.innerHTML = `<h3>🎯 The move</h3>
+    <h2>${esc(m.headline)}</h2>
+    <p class="play">${esc(m.the_play)}</p>
+    <div class="grid">
+      <div class="cell"><small>Partner</small>${esc(m.partner)}</div>
+      <div class="cell"><small>When</small>${esc(m.when)}</div>
+      <div class="cell"><small>Expected impact</small>${esc(m.expected_impact)}</div>
+    </div>
+    <div class="cell" style="margin-bottom:14px"><small>Why now</small>${esc(m.why_now)}</div>
+    <div class="cols">
+      <div><h4>Do this tomorrow</h4><ol>${(m.first_steps || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>
+      <div><h4>Risks handled</h4><ul>${(m.risks_handled || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>
+    </div>
+    <div class="receipts"><h4>Receipts</h4><ol>${receipts.map((r) => `<li>${esc(r.claim)} ${rcpt(r.url)} <span class="dom">${esc(domain(r.url))}${state.seen.has(r.url) ? " · seen via Tavily" : ""}</span></li>`).join("")}</ol></div>`;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function handle(ev) {
+  switch (ev.type) {
+    case "phase":
+      setPhase(ev.phase);
+      if (ev.phase === "debate") typing("strategist", "Strategist");
+      break;
+    case "agent_status":
+      if (AGENT_EL[ev.agent]) {
+        $(AGENT_EL[ev.agent]).className = `agent ${ev.status}`;
+        if (ev.status === "error") addFeed(ev.agent, `⚠ ${esc(ev.error)}`, "thought");
+      }
+      break;
+    case "thought":
+      addFeed(ev.agent, esc(ev.text), "thought");
+      break;
+    case "tool": {
+      state.calls++;
+      $("#m-calls").textContent = state.calls;
+      const li = addFeed(ev.agent, `<span class="k">${TOOL_LABEL[ev.tool] || ev.tool}</span> <span class="q">${esc(toolText(ev.tool, ev.input))}</span> <span class="st"><i class="spin"></i></span>`);
+      state.toolEls.set(ev.id, li);
+      break;
+    }
+    case "tool_result": {
+      const li = state.toolEls.get(ev.id);
+      if (!li) break;
+      const st = $(".st", li);
+      if (ev.error) { st.className = "st bad"; st.textContent = "failed"; break; }
+      (ev.sources || []).forEach((s) => state.seen.add(s.url));
+      $("#m-sources").textContent = state.seen.size;
+      st.className = "st ok";
+      st.textContent = `✓ ${ev.sources.length}`;
+      const links = ev.sources.filter((s) => safeUrl(s.url)).slice(0, 6)
+        .map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}">${esc(domain(s.url))}</a>`).join("");
+      if (links) li.insertAdjacentHTML("beforeend", `<div class="srcs">${links}</div>`);
+      break;
+    }
+    case "findings":
+      renderFindings(ev.agent, ev.data);
+      break;
+    case "debate":
+      renderDebate(ev.speaker, ev.data);
+      break;
+    case "move":
+      renderMove(ev.data);
+      break;
+    case "saved":
+      loadReplays();
+      break;
+    case "error":
+      removeTyping();
+      banner(`Something broke: ${ev.message}`, true);
+      break;
+    case "end":
+      finish();
+      break;
+  }
+}
+
+function finish() {
+  es?.close();
+  es = null;
+  document.body.classList.remove("running");
+  $("#go").disabled = false;
+}
+
+function start(url) {
+  if (es) es.close();
+  reset();
+  document.body.classList.add("running");
+  $("#go").disabled = true;
+  es = new EventSource(url);
+  es.onmessage = (m) => handle(JSON.parse(m.data));
+  es.onerror = () => { if (es) { banner("Lost connection to the server.", true); finish(); } };
+}
+
+$("#form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const b = $("#business").value.trim();
+  if (b) start(`/api/run?business=${encodeURIComponent(b)}`);
+});
+document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+  $("#business").value = c.dataset.b;
+  $("#form").requestSubmit();
+}));
+$("#replays").addEventListener("change", (e) => {
+  const id = e.target.value;
+  if (!id) return;
+  const item = replayList?.find((r) => r.id === id);
+  if (item) $("#business").value = item.business;
+  start(`/api/replay/${encodeURIComponent(id)}?speed=3`);
+  e.target.value = "";
+});
+
+async function loadReplays() {
+  const list = await fetch("/api/replays").then((r) => r.json()).catch(() => []);
+  replayList = list;
+  const sel = $("#replays");
+  sel.hidden = !list.length;
+  sel.innerHTML = `<option value="">▶ Replay a saved run…</option>` + list.map((r) => `<option value="${esc(r.id)}">${esc(r.business)}</option>`).join("");
+}
+
+reset();
+loadReplays();
+fetch("/api/config").then((r) => r.json()).then((c) => {
+  if (c.mock) banner("MOCK mode: fake data, no API calls. Unset MOCK and add keys to .env for the real thing.");
+  else if (!c.hasTavily || !c.hasAnthropic) banner(`Missing ${[!c.hasAnthropic && "ANTHROPIC_API_KEY", !c.hasTavily && "TAVILY_API_KEY"].filter(Boolean).join(" and ")} in .env. Restart the server after adding.`, true);
+});

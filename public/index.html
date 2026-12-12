@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event Radar War Room</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="radar"><span></span></div>
+      <div>
+        <h1>Event Radar <em>War Room</em></h1>
+        <p class="tag">Live local intel for Main Street. Agents search, argue, and ship one move.</p>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="meter"><b id="m-calls">0</b><span>Tavily calls</span></div>
+      <div class="meter"><b id="m-sources">0</b><span>sources read</span></div>
+      <div class="powered">Claude <i>×</i> Tavily</div>
+    </div>
+  </header>
+
+  <section class="controls">
+    <form id="form">
+      <input id="business" placeholder="Describe your business and where it is, e.g. craft cocktail bar on Rainey St, Austin" autocomplete="off" />
+      <button id="go" type="submit">Convene the war room</button>
+    </form>
+    <div class="presets">
+      <span class="label">Demo presets</span>
+      <button type="button" class="chip" data-b="Craft cocktail bar on Rainey St, Austin TX">🍸 Rainey St bar</button>
+      <button type="button" class="chip" data-b="Family-owned Tex-Mex restaurant in Mueller, Austin TX">🌮 Mueller Tex-Mex</button>
+      <button type="button" class="chip" data-b="Vintage clothing boutique on South Congress Ave (SoCo), Austin TX">🧥 SoCo vintage</button>
+      <span class="spacer"></span>
+      <select id="replays" hidden><option value="">▶ Replay a saved run…</option></select>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+  </section>
+
+  <nav class="phases">
+    <div class="phase" data-p="gather"><span>1</span>Gather<small>Tavily search · extract · crawl</small></div>
+    <div class="phase" data-p="debate"><span>2</span>Debate<small>Strategist vs Skeptic</small></div>
+    <div class="phase" data-p="ship"><span>3</span>Ship<small>The move</small></div>
+  </nav>
+
+  <main>
+    <section class="agents">
+      <article class="agent" id="a-scout">
+        <header><div class="icon">📡</div><div><h2>Scout</h2><p>Events, closures, weather</p></div><i class="dot"></i></header>
+        <ol class="feed"></ol><div class="findings"></div>
+      </article>
+      <article class="agent" id="a-rival">
+        <header><div class="icon">🕵️</div><div><h2>Rival Spy</h2><p>Competitors, prices, gaps</p></div><i class="dot"></i></header>
+        <ol class="feed"></ol><div class="findings"></div>
+      </article>
+      <article class="agent" id="a-ally">
+        <header><div class="icon">🤝</div><div><h2>Ally Finder</h2><p>Partners who share your customers</p></div><i class="dot"></i></header>
+        <ol class="feed"></ol><div class="findings"></div>
+      </article>
+    </section>
+
+    <section class="debate" id="debate" hidden>
+      <h3>The debate</h3>
+      <div class="thread" id="thread"></div>
+    </section>
+
+    <section class="move" id="move" hidden></section>
+  </main>
+
+  <footer>Every claim links to the page Tavily pulled it from. Green receipts were seen live in this run.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
