@@ -3,7 +3,8 @@ import express from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runWarRoom } from "./lib/agents.js";
+import { runWarRoom, MODEL } from "./lib/agents.js";
+import { spentToday, BUDGET_USD } from "./lib/budget.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const REPLAYS = path.join(here, "replays");
@@ -31,7 +32,9 @@ app.get("/api/config", (_req, res) => {
     mock: process.env.MOCK === "1",
     hasAnthropic: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
     hasTavily: !!process.env.TAVILY_API_KEY,
-    model: process.env.CLAUDE_MODEL || "claude-opus-5-5",
+    model: MODEL,
+    spentTodayUsd: Number(spentToday().toFixed(2)),
+    budgetUsd: BUDGET_USD,
   });
 });
 
@@ -54,9 +57,10 @@ app.get("/api/run", async (req, res) => {
   console.log(`[run] ${business}`);
   try {
     await runWarRoom({ business, emit });
-    const file = path.join(REPLAYS, `${slug(business)}.json`);
-    fs.writeFileSync(file, JSON.stringify({ business, savedAt: new Date().toISOString(), log }));
-    if (!closed) send({ type: "saved", replay: slug(business) });
+    // Mock runs never overwrite real replays (the offline demo safety net).
+    const id = process.env.MOCK === "1" ? `mock-${slug(business)}` : slug(business);
+    fs.writeFileSync(path.join(REPLAYS, `${id}.json`), JSON.stringify({ business, savedAt: new Date().toISOString(), log }));
+    if (!closed) send({ type: "saved", replay: id });
   } catch (err) {
     console.error("[run] failed:", err);
     if (!closed) send({ type: "error", message: String(err?.message || err) });

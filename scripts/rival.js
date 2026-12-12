@@ -126,7 +126,7 @@ async function runCall(ev) {
   const entry = { name: ev.name, input: ev.input, at_s: +((started - t0) / 1000).toFixed(1) };
   toolLog.push(entry);
   const label = ev.name.replace("tavily_", "").toUpperCase();
-  console.log(`${secs()}  ${label} ${JSON.stringify(ev.input.query || ev.input.urls || ev.input.url)}`);
+  console.log(`${secs()}  ${label} ${JSON.stringify(ev.input.query || ev.input.urls || ev.input.url || ev.input.image_url)}`);
   try {
     const out = await runTavilyTool(ev.name, ev.input);
     const found = sourcesFrom(ev.name, out);
