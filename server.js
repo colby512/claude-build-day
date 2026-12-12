@@ -57,9 +57,10 @@ app.get("/api/run", async (req, res) => {
   console.log(`[run] ${business}`);
   try {
     await runWarRoom({ business, emit });
-    const file = path.join(REPLAYS, `${slug(business)}.json`);
-    fs.writeFileSync(file, JSON.stringify({ business, savedAt: new Date().toISOString(), log }));
-    if (!closed) send({ type: "saved", replay: slug(business) });
+    // Mock runs never overwrite real replays (the offline demo safety net).
+    const id = process.env.MOCK === "1" ? `mock-${slug(business)}` : slug(business);
+    fs.writeFileSync(path.join(REPLAYS, `${id}.json`), JSON.stringify({ business, savedAt: new Date().toISOString(), log }));
+    if (!closed) send({ type: "saved", replay: id });
   } catch (err) {
     console.error("[run] failed:", err);
     if (!closed) send({ type: "error", message: String(err?.message || err) });
