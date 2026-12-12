@@ -4,6 +4,28 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const domain = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
 
+// Headlines: the first sentence only, capped in length.
+const firstSentence = (s, max = 60) => {
+  const t = String(s ?? "").trim().replace(/\s+/g, " ");
+  const m = t.match(/^.+?[.!?](?=\s|$)/);
+  let x = m ? m[0] : t;
+  if (x.length > max) x = x.slice(0, max).replace(/\s+\S*$/, "") + "…";
+  return x;
+};
+// Body text: the first sentence or two, with the rest behind a "more" toggle.
+const clipped = (full, max = 170) => {
+  const t = String(full ?? "").trim().replace(/\s+/g, " ");
+  if (t.length <= max) return esc(t);
+  const end = t.slice(0, max).lastIndexOf(". ");
+  const base = end > 60 ? t.slice(0, end + 1) : t.slice(0, max).replace(/\s+\S*$/, "");
+  const shown = end > 60 ? base : base + "…";
+  return `${esc(shown)} <details class="more"><summary>more</summary>${esc(t.slice(base.length).trim())}</details>`;
+};
+// Show the first n items; the rest sit behind a toggle.
+const capList = (items, n = 3) => (items.length <= n
+  ? items.join("")
+  : items.slice(0, n).join("") + `<details class="more-items"><summary>Show ${items.length - n} more</summary>${items.slice(n).join("")}</details>`);
+
 let es = null;
 let state;
 let replayList = [];
@@ -26,7 +48,7 @@ function banner(msg, err = false) {
   b.className = "banner" + (err ? " err" : "");
 }
 
-// Receipt link: numbered per URL, green if Tavily returned that URL in this run.
+// Receipt link: numbered per URL. Dark grey if Tavily returned that URL in this run, light grey otherwise.
 function rcpt(url) {
   const u = safeUrl(url);
   if (!u) return "";
@@ -55,14 +77,14 @@ function toolText(tool, input) {
   return JSON.stringify(input);
 }
 
-// Skeptic's fact-checks show up in the Skeptic column of the debate.
+// Skeptic's fact-checks show up in the Skeptic column of the debate, in a collapsed log.
 function feedFor(agent) {
   if (AGENT_EL[agent]) return $(".feed", $(AGENT_EL[agent]));
   let f = $("#skeptic-feed");
   if (!f) {
     const b = document.createElement("div");
     b.className = "bubble skeptic";
-    b.innerHTML = `<div class="who">Fact-checking with Tavily</div><ol class="feed" id="skeptic-feed"></ol>`;
+    b.innerHTML = `<div class="who">Fact-checking with Tavily</div><details class="log"><summary>Searches</summary><ol class="feed" id="skeptic-feed"></ol></details>`;
     $("#side-skeptic").appendChild(b);
     f = $("#skeptic-feed");
   }
@@ -80,22 +102,25 @@ function addFeed(agent, html, cls = "") {
 }
 
 function renderFindings(agent, d) {
-  const el = $(".findings", $(AGENT_EL[agent]));
-  // The agent's summary becomes the story's headline.
-  $(".hed", $(AGENT_EL[agent])).textContent = d.summary || "Filed.";
-  let h = "";
+  const art = $(AGENT_EL[agent]);
+  const summary = d.summary || "Filed.";
+  const head = firstSentence(summary);
+  $(".hed", art).textContent = head;
+  // The body repeats only what the headline left out.
+  const rest = head.endsWith("…") ? summary : summary.slice(head.length).trim();
+  let items = [];
   if (agent === "scout") {
-    h += (d.items || []).map((i) => `<div class="item ${esc(i.kind)}"><span class="pill">${esc(i.kind)}</span><b>${esc(i.title)}</b>${rcpt(i.source_url)}
-      <div class="meta">${esc(i.when)} · ${esc(i.where)}</div><div>${esc(i.impact)}</div></div>`).join("");
+    items = (d.items || []).map((i) => `<div class="item ${esc(i.kind)}"><span class="pill">${esc(i.kind)}</span><b>${esc(i.title)}</b>${rcpt(i.source_url)}
+      <div class="meta">${esc(i.when)} · ${esc(i.where)}</div><div>${esc(i.impact)}</div></div>`);
   } else if (agent === "rival") {
-    h += (d.competitors || []).map((c) => `<div class="item"><b>${esc(c.name)}</b>${rcpt(c.source_url)} <span class="meta">${esc(c.area)}</span>
-      <div class="meta">💲 ${esc(c.prices)} · 🕐 ${esc(c.hours)}</div><div>🎟 ${esc(c.promos)}</div><div class="meta">💬 ${esc(c.review_themes)}</div></div>`).join("");
-    if ((d.gaps || []).length) h += `<h4>Gaps nobody fills</h4>` + d.gaps.map((g) => `<div class="item gap"><b>${esc(g.gap)}</b>${rcpt(g.source_url)}<div class="meta">${esc(g.evidence)}</div></div>`).join("");
+    items = (d.competitors || []).map((c) => `<div class="item"><b>${esc(c.name)}</b>${rcpt(c.source_url)} <span class="meta">${esc(c.area)}</span>
+      <div class="meta">💲 ${esc(c.prices)} · 🕐 ${esc(c.hours)}</div><div>🎟 ${esc(c.promos)}</div><div class="meta">💬 ${esc(c.review_themes)}</div></div>`)
+      .concat((d.gaps || []).map((g) => `<div class="item gap"><span class="pill">Gap</span><b>${esc(g.gap)}</b>${rcpt(g.source_url)}<div class="meta">${esc(g.evidence)}</div></div>`));
   } else if (agent === "ally") {
-    h += (d.allies || []).map((a) => `<div class="item"><b>${esc(a.name)}</b>${rcpt(a.source_url)} <span class="pill">${esc(a.type)}</span>
-      <div class="meta">Shared customers: ${esc(a.shared_customers)}</div><div>💡 ${esc(a.partnership_idea)}</div></div>`).join("");
+    items = (d.allies || []).map((a) => `<div class="item"><b>${esc(a.name)}</b>${rcpt(a.source_url)} <span class="pill">${esc(a.type)}</span>
+      <div class="meta">Shared customers: ${esc(a.shared_customers)}</div><div>💡 ${esc(a.partnership_idea)}</div></div>`);
   }
-  el.innerHTML = h;
+  $(".findings", art).innerHTML = (rest ? `<p class="sum">${clipped(rest)}</p>` : "") + capList(items, 3);
 }
 
 // Strategist bubbles go left, Skeptic bubbles go right, the resolved plan goes across the bottom.
@@ -119,16 +144,18 @@ function removeTyping() { $("#typing")?.remove(); }
 function renderDebate(speaker, d) {
   removeTyping();
   if (speaker === "strategist") {
-    addBubble("strategist", `<div class="who">Proposes</div><h5>${esc(d.move_title)}</h5><div>${esc(d.proposal)}</div>
-      <ul>${(d.rationale || []).map((r) => `<li>${esc(r.point)}${rcpt(r.source_url)}</li>`).join("")}</ul>`);
+    addBubble("strategist", `<div class="who">Proposes</div><h5>${esc(firstSentence(d.move_title, 70))}</h5>
+      <p class="body">${clipped(d.proposal, 150)}</p>
+      <ul>${capList((d.rationale || []).map((r) => `<li>${clipped(r.point, 90)}${rcpt(r.source_url)}</li>`), 2)}</ul>`);
     typing("skeptic", "Skeptic");
   } else if (speaker === "skeptic") {
-    addBubble("skeptic", `<div class="who">Objects</div><h5>${esc(d.verdict)}</h5>
-      <ul>${(d.objections || []).map((o) => `<li><span class="pill">${esc(o.type.replace("_", " "))}</span>${esc(o.point)}${rcpt(o.source_url)}</li>`).join("")}</ul>`);
+    addBubble("skeptic", `<div class="who">Objects</div><h5>${esc(firstSentence(d.verdict, 80))}</h5>
+      <ul>${capList((d.objections || []).map((o) => `<li><span class="pill">${esc(o.type.replace("_", " "))}</span>${clipped(o.point, 90)}${rcpt(o.source_url)}</li>`), 2)}</ul>`);
     typing("strategist", "Strategist · revising");
   } else if (speaker === "resolved") {
-    addBubble("resolved", `<div class="who">Resolved</div><h5>${esc(String(d.resolved || "").replace(/^resolved:\s*/i, ""))}</h5>
-      <ul>${(d.changes || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`);
+    const text = String(d.resolved || "").replace(/^resolved:\s*/i, "");
+    addBubble("resolved", `<div class="who">Resolved</div><h5>${esc(firstSentence(text, 110))}</h5>
+      <ul>${capList((d.changes || []).map((c) => `<li>${clipped(c, 90)}</li>`), 3)}</ul>`);
   }
 }
 
