@@ -1,0 +1,81 @@
+{
+  "business": "Vintage clothing boutique on South Congress Ave (SoCo), Austin TX",
+  "elapsed_s": 36.4,
+  "output": {
+    "competitors": [
+      {
+        "area": "SoCo \u2013 1700B S Congress Ave (entrance on Milton St)",
+        "hours": "Daily 11am-7pm (per search summary; new arrivals listed Fridays)",
+        "name": "Feathers Boutique Vintage",
+        "prices": "Guide lists typical price $50-$60; Yelp reviewers note outfits 'all for under $100'. Free US shipping over $200 online",
+        "promos": "No current sale found; Feathers Originals reworked-vintage line; free shipping over $200",
+        "review_themes": "Praise: 'favorite stop on South Congress', helpful staff, well-curated women's vintage 1890s-1990s, band tees, denim, boho/festival looks. Complaint: Yelp SoCo snippet says 'pretty pricey' (unclear which shop)",
+        "source_url": "https://feathersboutiquevintage.com/pages/about"
+      },
+      {
+        "area": "SoCo \u2013 2118 S Congress Ave",
+        "hours": "Daily 11am-7pm (from search summary, not verified on official site)",
+        "name": "Keep It Classic VTG",
+        "prices": "unknown",
+        "promos": "unknown",
+        "review_themes": "unknown \u2013 Yelp SoCo snippets mention a vintage western shop next to Tecovas that shoppers linger in; not confirmed to be this shop",
+        "source_url": "https://www.yelp.com/search?cflt=vintage&find_loc=SoCo+%28S.+Congress+Ave.%29%2C+Austin%2C+TX+78704"
+      },
+      {
+        "area": "Just off SoCo \u2013 200 W Mary St",
+        "hours": "Daily 11am-6pm",
+        "name": "Mau's Silver Shop",
+        "prices": "unknown",
+        "promos": "unknown (active Instagram presence, owned by Maufrais team)",
+        "review_themes": "unknown; Instagram buzz around jewelry, belts and vintage",
+        "source_url": "https://www.instagram.com/popular/congress-shopping-austin"
+      },
+      {
+        "area": "North Loop store (100 W N Loop Blvd, ~5 mi) + weekend pop-up at South Congress Market",
+        "hours": "Store daily 12pm-6pm; SoCo pop-up weekends",
+        "name": "Stitches Vintage",
+        "prices": "unknown",
+        "promos": "Custom hemming / personalized service",
+        "review_themes": "Known for denim and retro multi-decade pieces, vintage rings and boots",
+        "source_url": "https://www.instagram.com/popular/stitches-vintage-austin"
+      }
+    ],
+    "gaps": [
+      {
+        "evidence": "Feathers Boutique: daily 11am-7pm; Keep It Classic VTG: daily 11am-7pm; Mau's Silver Shop: 11am-6pm; Stitches: 12-6pm.",
+        "gap": "Evening shopping: no SoCo vintage shop is open after 7pm, despite SoCo's evening dining/music crowd",
+        "source_url": "https://www.instagram.com/popular/congress-shopping-austin"
+      },
+      {
+        "evidence": "Feathers specializes in women's vintage only; Mau's focuses on jewelry/belts; Stitches is on SoCo only as a weekend pop-up. Prototype (which carried men's) moved to North Loop per mountbonnell.info.",
+        "gap": "Men's / unisex vintage clothing on SoCo since Prototype Vintage's SoCo store closed June 1, 2026",
+        "source_url": "https://feathersboutiquevintage.com/pages/about"
+      },
+      {
+        "evidence": "Stitches offers custom hemming but its store is on North Loop (SoCo presence is weekends only); no tailoring found for Feathers or Mau's.",
+        "gap": "In-store alterations/hemming on SoCo every day",
+        "source_url": "https://www.instagram.com/popular/stitches-vintage-austin"
+      }
+    ],
+    "summary": "Fewer than 5 independent vintage clothing rivals could be verified on SoCo, so the list includes a nearby side street and a weekend SoCo pop-up. Prototype Vintage's SoCo store closed June 1, 2026 (moved to North Loop), so it's left out. Dropped because nothing actionable was found: Bloomers and Frocks (1628 S 1st), Garment Modern + Vintage (701 S Lamar, designer/high-end), Lo-Fi Vintage (address conflict), Uncommon Objects (antiques, not clothing-first). Feathers is the main rival. Gaps: evenings after 7pm, men's/unisex since Prototype left, everyday alterations. No current sales or promos were found for any rival."
+  },
+  "sources": [
+    "https://www.mountbonnell.info/shopping-in-austin/vintage-stores",
+    "https://mountbonnell.com/shopping-in-austin/vintage-stores",
+    "https://www.sparklymaidaustin.com/blog/best-vintage-clothing-shops-in-austin",
+    "https://www.neighborhoods.com/blog/for-austins-best-vintage-shopping-visit-these-four-neighborhoods",
+    "https://tribeza.com/austin-city-guides/shop/best-vintage-shops-austin",
+    "https://austinot.com/antiques-vintage-clothing-south-austin",
+    "https://www.yelp.com/search?cflt=vintage&find_loc=SoCo+%28S.+Congress+Ave.%29%2C+Austin%2C+TX+78704",
+    "https://www.instagram.com/popular/stitches-vintage-austin",
+    "https://www.yelp.com/biz/prototype-vintage-design-austin",
+    "https://www.instagram.com/popular/congress-shopping-austin",
+    "https://fathomaway.com/austin-girls-guide-vintage-shopping",
+    "https://www.austintexas.org/austin-insider-blog/blog/post/shop-local",
+    "https://texashappens.com/austins-best-vintage-and-thrift-shops-for-hidden-treasures",
+    "https://usatales.com/15-boutiques-in-austin",
+    "https://feathersboutiquevintage.com/pages/about",
+    "https://www.yelp.com/biz/feathers-boutique-austin",
+    "https://www.austinmonthly.com/20-best-thrift-vintage-and-consignment-shops-in-austin"
+  ]
+}
