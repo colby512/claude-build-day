@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import os
 import time
 from pathlib import Path
@@ -17,7 +18,7 @@ from dotenv import find_dotenv, load_dotenv
 load_dotenv(find_dotenv())
 
 from fastapi import FastAPI  # noqa: E402
-from fastapi.responses import FileResponse, StreamingResponse  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse  # noqa: E402
 
 import agents  # noqa: E402
 import budget  # noqa: E402
@@ -95,7 +96,10 @@ async def live_run(biz: dict, queue: asyncio.Queue) -> None:
 
 
 async def replay_run(preset: str, queue: asyncio.Queue) -> None:
-    events = json.loads((CACHE / f"{preset}.json").read_text())
+    try:
+        events = json.loads((CACHE / f"{preset}.json").read_text())
+    except (OSError, ValueError) as e:
+        events = [{"agent": "system", "type": "error", "payload": f"No usable cache for {preset}: {e}"}]
     prev = events[0].get("t", 0) if events else 0
     for ev in events:
         t = ev.get("t", prev + 0.6)  # fake events have no timestamps
@@ -108,6 +112,8 @@ async def replay_run(preset: str, queue: asyncio.Queue) -> None:
 @app.post("/run")
 async def run(body: dict):
     preset = body.get("preset", "rainey")
+    if not re.fullmatch(r"[a-z0-9_-]{1,32}", str(preset)):  # preset becomes a cache filename
+        return JSONResponse({"error": "preset must be lowercase letters, digits, - or _"}, status_code=400)
     biz = {**PRESETS.get(preset, {}), **body.get("business", {}), "preset": preset,
            "today": time.strftime("%Y-%m-%d")}
     queue: asyncio.Queue = asyncio.Queue()

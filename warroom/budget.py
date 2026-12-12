@@ -37,6 +37,11 @@ def _ledger() -> Path:
     return LEDGER_DIR / f"{date.today().isoformat()}.json"
 
 
+def check_model(model: str) -> None:
+    if model not in CLAUDE_PRICES:
+        raise BudgetExceeded(f"{model} is not on the allowed list {list(CLAUDE_PRICES)}")
+
+
 def _read() -> dict:
     path = _ledger()
     return json.loads(path.read_text()) if path.exists() else {"claude_usd": 0.0, "tavily_usd": 0.0}
@@ -58,12 +63,14 @@ def _add(key: str, usd: float) -> None:
     with _lock:
         data = _read()
         data[key] = round(data[key] + usd, 6)
-        _ledger().write_text(json.dumps(data, indent=2))
+        path = _ledger()
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2))
+        os.replace(tmp, path)  # atomic, so readers never see a half-written file
 
 
 def charge_claude(model: str, usage) -> float:
-    if model not in CLAUDE_PRICES:
-        raise BudgetExceeded(f"{model} is not on the allowed list {list(CLAUDE_PRICES)}")
+    check_model(model)
     price_in, price_out = CLAUDE_PRICES[model]
     tokens_in = (usage.input_tokens or 0) + (getattr(usage, "cache_creation_input_tokens", 0) or 0)
     usd = tokens_in * price_in / 1e6 + (usage.output_tokens or 0) * price_out / 1e6

@@ -28,6 +28,7 @@ def run_agent(name: str, system: str, user: str, schema: dict, sources: Sources 
     }
     messages = [{"role": "user", "content": user}]
     sys = system + f"\nWhen done, call submit_{name} exactly once. Cite only source ids like S3 that appear above."
+    budget.check_model(MODEL)  # refuse disallowed models before any paid call
     for _ in range(2):
         budget.check()
         resp = _client.messages.create(
@@ -52,7 +53,8 @@ def drop_unsourced(data, valid: set[str]):
         return {k: drop_unsourced(v, valid) for k, v in data.items()}
     if isinstance(data, list):
         kept = [drop_unsourced(x, valid) for x in data]
-        return [x for x in kept if not (isinstance(x, dict) and "sources" in x and not x["sources"])]
+        # A finding (dict) with no valid sources, or no sources key at all, is dropped.
+        return [x for x in kept if not isinstance(x, dict) or x.get("sources")]
     return data
 
 
