@@ -30,15 +30,108 @@ Type in a business ("craft cocktail bar on Rainey St") and watch the agents work
 
 Every claim links to the page Tavily returned it from. Receipts are green when the URL was actually seen in a Tavily result during this run.
 
-## How Tavily is used
+## Submission writeup
 
-| Tavily endpoint | Who calls it | Why |
+*Paste-ready for the Claude build day (Austin) submission form. Each heading below maps to a form field.*
+
+**Project:** Event Radar War Room
+**Team:** Token Maxxers
+**Track:** Main Street
+**Repo:** https://github.com/colby512/claude-build-day
+
+### One-liner
+
+A war room of Claude agents that researches a local business's neighborhood live with Tavily, argues about what to do, and hands the owner one concrete move for this week, with a source link for every claim.
+
+### The problem
+
+Owners of small bars, restaurants and shops decide on happy hours, specials and events by gut feel. The information they need is scattered across event calendars, road-closure notices, weather forecasts, competitors' menus and review sites, and nobody on a Main Street payroll has hours to go through it every week. Generic AI advice doesn't help either, because it isn't grounded in what is actually happening on their block right now.
+
+### What it does
+
+Type in a business, for example "craft cocktail bar on Rainey St, Austin", and watch the agents work live in the browser:
+
+1. **Gather.** Three research agents run in parallel, each with its own Claude tool loop over live Tavily calls:
+   - **Scout** finds events, road closures and weather for the next ~10 days.
+   - **Rival Spy** profiles 5 to 8 nearby competitors (prices, hours, promos, review themes) and the gaps nobody fills. It reads menu images with Claude vision when prices only exist in a photo.
+   - **Ally Finder** finds non-competing neighbors who share the same customers, as partnership candidates.
+2. **Debate.** The **Strategist** proposes one move. The **Skeptic** attacks it and fact-checks with its own Tavily searches. The Strategist then resolves the objections into a stronger plan.
+3. **Ship.** One **"The move"** card: the play, the partner, the timing, first steps, risks handled, and receipts. A receipt turns green only when its URL actually came back in a Tavily result during this run, so the owner can see what is verified.
+
+In our Rainey St demo run, the war room spotted a cold front plus a late-night concert crowd and recommended a three-drink warm cocktail menu that night, a measured Sunday test window with a go/no-go rule, and a hotel-concierge cross-promo, each tied to sources.
+
+A live run takes about 66 seconds and costs about $0.22 in API usage.
+
+### How we use Claude
+
+- **Claude Sonnet 5.5** (`claude-sonnet-5-5`) powers all five agents through the Messages API.
+- **Tool use:** each gather agent runs its own agentic loop. Claude picks which Tavily searches, extracts and crawls to run, reads the results, and decides when it has enough. It finishes by calling a strict `submit_*` tool whose schema forces structured findings with a `source_url` on every item.
+- **Structured outputs:** the Strategist's proposal and final resolution use JSON-schema output formats, so the UI always gets a well-formed move card.
+- **Vision:** Rival Spy has a `read_menu_image` tool that sends menu photos found by Tavily to Claude to pull out prices and specials.
+- **Multi-agent debate:** a separate Skeptic agent with its own tools critiques the plan, which catches unrealistic or unsupported ideas before they reach the owner.
+- **Reliability and cost:** server-side fallbacks keep a run alive through transient model errors. A budget guard prices every call from its token usage, stops new calls at a $50/day cap, and blocks Opus unless explicitly allowed.
+
+### How we use Tavily
+
+| Tavily endpoint | Used by | What for |
 |---|---|---|
-| `search` (with `topic: news` and `time_range` for recency) | Scout, Rival Spy, Ally Finder, Skeptic | Live local discovery and fact-checks |
-| `extract` | Gather agents | Pull real prices, hours and dates from menus, listings and review pages |
+| `search` (with `topic: news` and `time_range` for recency) | Scout, Rival Spy, Ally Finder, Skeptic | Live local discovery and fact-checking |
+| `extract` | Gather agents | Real prices, hours and dates from menus, listings and review pages, plus menu image URLs for vision |
 | `crawl` | Gather agents | Walk a competitor's or district's site for specials and calendar pages |
 
-Claude decides which Tavily calls to make (tool use), and every call and its sources stream to the UI. A live counter in the header shows Tavily calls and sources read.
+Every Tavily call and its sources stream to the UI, and every URL Tavily returns is recorded so the final receipts can be checked against what was really seen. Firecrawl is an optional fallback for pages Tavily can't extract.
+
+### Architecture
+
+```
+ Browser (plain HTML/CSS/JS)
+    |  GET /api/run?business=...        (Server-Sent Events stream)
+    v
+ Node + Express server (server.js)
+    |  budget guard ($50/day) . replay recorder . replay playback
+    v
+ runWarRoom pipeline (lib/agents.js)
+    |
+    |  1. GATHER (in parallel, each a Claude tool loop)
+    |     Scout --------\
+    |     Rival Spy -----+--> Tavily search / extract / crawl
+    |     Ally Finder --/     (+ Claude vision on menu images,
+    |                           Firecrawl fallback)
+    |
+    |  2. DEBATE  Strategist -> Skeptic (+ Tavily fact-checks) -> Resolution
+    |
+    |  3. SHIP    "The move" card + receipts verified against seen URLs
+    v
+ SSE events -> live agent panels, debate transcript, move card
+```
+
+- **Stack:** Node 18+, Express, `@anthropic-ai/sdk`, Tavily REST API, no front-end framework.
+- **Streaming:** each step emits events (`phase`, `agent_status`, `findings`, `debate`, `move`) over SSE, so judges watch the agents think in real time.
+- **Demo safety net:** every live run is saved to `replays/` and can be played back at 3x speed if the venue Wi-Fi fails. `npm run mock` runs the whole UI with fake Claude and Tavily for front-end work.
+
+### How to run it
+
+```bash
+npm install
+cp .env.example .env     # add ANTHROPIC_API_KEY and TAVILY_API_KEY
+npm start                # open http://localhost:3000
+```
+
+Pick the Rainey St preset or type your own business. Use **Replay a saved run** to play back a recorded run without any API keys.
+
+### What's next
+
+- Weekly scheduled runs that send the owner a fresh move every Monday.
+- Track which moves owners actually ran and what happened, and feed that back into the Strategist.
+- One-click outreach drafts for the partners Ally Finder suggests.
+- More business types and cities beyond the Austin presets.
+
+### Team (Token Maxxers)
+
+- Colby Buchanan ([@colby512](https://github.com/colby512))
+- [@agenai-fi](https://github.com/agenai-fi)
+- [@Dub-Cee](https://github.com/Dub-Cee)
+- [@zhannie78](https://github.com/zhannie78)
 
 ## Run it
 
