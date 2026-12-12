@@ -1,5 +1,32 @@
 # Agent guide
 
+## Team rules for Event Radar War Room (read first)
+
+The product is the **Node/Express War Room app** (`server.js`, `lib/`, `public/`). The Python folders are starter reference only. Source of truth for the plan: the team's Google Doc "Event Radar War Room: project plan". This section mirrors it.
+
+**Branch:** `claude/project-thread-0twyj1` is the team branch; `main` is kept identical to it. Branch off it, sync with `git fetch origin && git merge origin/claude/project-thread-0twyj1` (merge, never rebase or force-push shared branches), and send small PRs back into it.
+
+**Who owns what.** Stay in your own files. If a task needs someone else's file, tell its owner instead of editing it.
+
+| Person | Lane | Owns | Goal |
+|---|---|---|---|
+| Wesley | Gather agents | `GATHER` block and gather schemas (`submit_radar`, `submit_rivals`, `submit_allies`) in `lib/agents.js`, `lib/tavily.js`, `lib/firecrawl.js` | Scout, Rival Spy and Ally Finder each return 5-8 sourced local items per preset, in under 60 s |
+| Colby | Debate and server | `runWarRoom`, `runAgentLoop`, Strategist/Skeptic/resolve prompts and schemas in `lib/agents.js`, `server.js`, `lib/budget.js` | A sharp Strategist vs Skeptic exchange that visibly changes the plan; stable event stream; clean errors |
+| Person 3 | Testing, replays, demo | `lib/mock.js`, `replays/`, `README.md`, the pitch | A test log and saved replay per preset, a rehearsed 3-minute demo, a backup video |
+| Annie | Frontend | `public/index.html`, `public/app.js`, `public/style.css` | Reads well on a projector: live query feed, debate bubbles, move card, receipts |
+
+`lib/agents.js` is shared by Wesley and Colby: edit only your own block, commit small, pull before every push.
+
+**Contracts:**
+- The SSE event stream is the backend/frontend contract: `phase`, `agent_status`, `thought`, `tool`, `tool_result`, `findings`, `debate`, `move`, `saved`, `error`, `end`. Tell Annie before changing an event's shape, and Person 3 too (so `lib/mock.js` keeps matching).
+- Use `npm run mock` for UI work. Save live runs for content tests. Mock runs save as `replays/mock-*.json` and never overwrite live replays.
+
+**Spend:** Claude on `claude-sonnet-5-5` only; `lib/budget.js` caps the day at $50 and blocks Opus. A live run costs about $0.22. Keys: `ANTHROPIC_API_KEY` (or `CLAUDE_API_KEY`), `ANTHROPIC_WORKSPACE_ID` if the key isn't workspace-scoped, `TAVILY_API_KEY`. Never commit or print key values.
+
+**Cut list if behind (drop in this order):** second debate round, receipt hover previews, per-agent timing, the third preset.
+
+## Starter notes (from the Tavily hackathon starter)
+
 This repo is a starter pack for building agents that use the web through Tavily.
 
 ## Web access for your coding agent
