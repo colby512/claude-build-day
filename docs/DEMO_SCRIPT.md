@@ -16,7 +16,7 @@ Slides: [Event Radar War Room pitch](https://claude.ai/artifact/H2ocqM5sPATHKEL1
 
 | Time | Slide / screen | Say | Do |
 |---|---|---|---|
-| 0:00–0:15 | Slide 1, cover | "Chains have strategy teams. Your neighborhood shop now has one too. We're Token Maxxers, and this is the Event Radar War Room." | — |
+| 0:00–0:15 | Slide 1, cover | "Chains have strategy teams. Now the shop on the corner has one too. We're Token Maxxers, and this is the Event Radar War Room." | — |
 | 0:15–0:35 | Slide 2, problem | "Picture Banger's Sausage House on Rainey Street. It's Saturday afternoon. The owner has to decide tonight's play: what's happening nearby, what the bar next door charges for happy hour, who they could team up with. That's ten tabs and an hour they don't have. Chains pay analysts for this. Main Street goes on gut feel." | — |
 | 0:35–0:50 | App | "So we built them a war room. Five Claude agents, live web data from Tavily." | Type **Banger's Sausage House on Rainey Street** in the box and click **Convene the war room**. (Typing a real business shows it isn't canned.) (Skip slide 3 if you're behind; come back to it in Q&A.) |
 | 0:50–1:50 | App, gather | "Three agents gather in parallel on live Tavily search, extract and crawl. Scout is checking events and weather. Rival Spy is pricing the bars on Rainey and reading their happy hours, even menu photos with Claude vision. Ally Finder is looking for neighbors who share our customers. We also look up what Banger's already runs, so it never suggests a deal they have." Point at the Tavily counter: "Every call and every source streams to the screen." | Point at one numbered receipt next to a finding. |
