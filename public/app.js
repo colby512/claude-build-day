@@ -13,7 +13,7 @@ function reset() {
   $("#m-sources").textContent = "0";
   document.querySelectorAll(".agent").forEach((a) => { a.className = "agent"; $(".feed", a).innerHTML = ""; $(".findings", a).innerHTML = ""; $(".hed", a).textContent = "Awaiting the wire…"; });
   document.querySelectorAll(".phase").forEach((p) => (p.className = "phase"));
-  $("#thread").innerHTML = "";
+  document.querySelectorAll("#side-strategist .bubble, #side-skeptic .bubble, #resolved .bubble").forEach((b) => b.remove());
   $("#move").hidden = true;
   $("#move").innerHTML = "";
   banner("");
@@ -54,16 +54,15 @@ function toolText(tool, input) {
   return JSON.stringify(input);
 }
 
-// Skeptic's fact-checks show up inside the debate thread.
+// Skeptic's fact-checks show up in the Skeptic column of the debate.
 function feedFor(agent) {
   if (AGENT_EL[agent]) return $(".feed", $(AGENT_EL[agent]));
   let f = $("#skeptic-feed");
   if (!f) {
-    $("#debate").hidden = false;
     const b = document.createElement("div");
     b.className = "bubble skeptic";
-    b.innerHTML = `<div class="who">Skeptic · fact-checking with Tavily</div><ol class="feed" id="skeptic-feed"></ol>`;
-    $("#thread").appendChild(b);
+    b.innerHTML = `<div class="who">Fact-checking with Tavily</div><ol class="feed" id="skeptic-feed"></ol>`;
+    $("#side-skeptic").appendChild(b);
     f = $("#skeptic-feed");
   }
   return f;
@@ -98,13 +97,15 @@ function renderFindings(agent, d) {
   el.innerHTML = h;
 }
 
+// Strategist bubbles go left, Skeptic bubbles go right, the resolved plan goes across the bottom.
+const SIDE_FOR = { strategist: "#side-strategist", skeptic: "#side-skeptic", resolved: "#resolved" };
 function addBubble(cls, html) {
-  $("#debate").hidden = false;
+  const side = SIDE_FOR[cls.split(" ")[0]] || SIDE_FOR.strategist;
   const b = document.createElement("div");
   b.className = `bubble ${cls}`;
   b.innerHTML = html;
-  $("#thread").appendChild(b);
-  b.scrollIntoView({ behavior: "smooth", block: "center" });
+  $(side).appendChild(b);
+  b.scrollIntoView({ behavior: "smooth", block: "nearest" });
   return b;
 }
 
@@ -117,13 +118,13 @@ function removeTyping() { $("#typing")?.remove(); }
 function renderDebate(speaker, d) {
   removeTyping();
   if (speaker === "strategist") {
-    addBubble("strategist", `<div class="who">Strategist · proposes</div><h5>${esc(d.move_title)}</h5><div>${esc(d.proposal)}</div>
+    addBubble("strategist", `<div class="who">Proposes</div><h5>${esc(d.move_title)}</h5><div>${esc(d.proposal)}</div>
       <ul>${(d.rationale || []).map((r) => `<li>${esc(r.point)}${rcpt(r.source_url)}</li>`).join("")}</ul>`);
     typing("skeptic", "Skeptic");
   } else if (speaker === "skeptic") {
-    addBubble("skeptic", `<div class="who">Skeptic · objects</div><h5>${esc(d.verdict)}</h5>
+    addBubble("skeptic", `<div class="who">Objects</div><h5>${esc(d.verdict)}</h5>
       <ul>${(d.objections || []).map((o) => `<li><span class="pill">${esc(o.type.replace("_", " "))}</span>${esc(o.point)}${rcpt(o.source_url)}</li>`).join("")}</ul>`);
-    typing("resolved", "Strategist · revising");
+    typing("strategist", "Strategist · revising");
   } else if (speaker === "resolved") {
     addBubble("resolved", `<div class="who">Resolved</div><h5>${esc(String(d.resolved || "").replace(/^resolved:\s*/i, ""))}</h5>
       <ul>${(d.changes || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`);
@@ -134,7 +135,7 @@ function renderMove(m) {
   const el = $("#move");
   el.hidden = false;
   const receipts = (m.receipts || []).filter((r) => safeUrl(r.url));
-  el.innerHTML = `<h3>Lead story · Front page</h3>
+  el.innerHTML = `<h3>The move</h3>
     <h2>${esc(m.headline)}</h2>
     <p class="play">${esc(m.the_play)}</p>
     <div class="grid">
@@ -231,15 +232,16 @@ const STYLES = [
 function setArt(business = "") {
   const place = PLACES.find((p) => p.re.test(business)) || { file: "place-capitol.svg", label: "Downtown Austin" };
   const style = STYLES.find((s) => s.re.test(business)) || { file: "style-storefront.svg", label: "Local business" };
-  $("#ear-place").src = "art/" + place.file;
+  $("#img-place").src = "art/" + place.file;
   $("#cap-place").textContent = place.label + " · illustration";
-  $("#ear-style").src = "art/" + style.file;
+  $("#img-style").src = "art/" + style.file;
   $("#cap-style").textContent = style.label + " · illustration";
 }
 
-function start(url) {
+function start(url, business = "") {
   if (es) es.close();
-  setArt($("#business").value);
+  setArt(business);
+  $("#headline").textContent = business || "Convene the war room";
   reset();
   document.body.classList.add("running");
   $("#go").disabled = true;
@@ -251,9 +253,9 @@ function start(url) {
 $("#form").addEventListener("submit", (e) => {
   e.preventDefault();
   const b = $("#business").value.trim();
-  if (b) start(`/api/run?business=${encodeURIComponent(b)}`);
+  if (b) start(`/api/run?business=${encodeURIComponent(b)}`, b);
 });
-document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+document.querySelectorAll(".beat-btn").forEach((c) => c.addEventListener("click", () => {
   $("#business").value = c.dataset.b;
   $("#form").requestSubmit();
 }));
@@ -261,8 +263,9 @@ $("#replays").addEventListener("change", (e) => {
   const id = e.target.value;
   if (!id) return;
   const item = replayList?.find((r) => r.id === id);
-  if (item) $("#business").value = item.business;
-  start(`/api/replay/${encodeURIComponent(id)}?speed=3`);
+  const business = item ? item.business : "";
+  $("#business").value = business;
+  start(`/api/replay/${encodeURIComponent(id)}?speed=3`, business);
   e.target.value = "";
 });
 

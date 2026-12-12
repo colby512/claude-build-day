@@ -6,36 +6,25 @@
   <title>Event Radar War Room</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="topstrip"><span>Vol. I · No. 1</span><span>Austin, Texas</span><span>Price: one good idea</span></div>
+
   <header class="mast">
-    <figure class="ear ear-l">
-      <img id="ear-place" src="art/place-capitol.svg" alt="" />
-      <figcaption id="cap-place">Downtown Austin · illustration</figcaption>
-    </figure>
-    <div class="mast-l">
-      <div class="dateline"><span>Austin</span> · <span id="edition-date"></span> · <span>Claude × Tavily</span></div>
-      <h1>The Event Radar <em>War Room</em></h1>
-      <p class="motto">Live local intel for Main Street. Agents search, argue, and ship one move.</p>
-      <div class="mast-r">
-        <nav class="phases">
-          <span class="phase" data-p="gather">Gather</span><i>·</i>
-          <span class="phase" data-p="debate">Debate</span><i>·</i>
-          <span class="phase" data-p="ship">Ship</span>
-        </nav>
-        <div class="meters">
-          <div class="meter"><b id="m-calls">0</b><span>Tavily calls</span></div>
-          <div class="meter"><b id="m-sources">0</b><span>sources read</span></div>
-        </div>
-      </div>
+    <div class="dateline"><span>Austin</span> · <span id="edition-date"></span> · <span>Claude × Tavily</span></div>
+    <h1>The Event Radar War Room</h1>
+    <p class="motto">Live local intel for Main Street. Agents search, argue, and ship one move.</p>
+    <nav class="phases">
+      <span class="phase" data-p="gather">Gather</span><i>·</i>
+      <span class="phase" data-p="debate">Debate</span><i>·</i>
+      <span class="phase" data-p="ship">Ship</span>
+    </nav>
+    <div class="meters">
+      <div class="meter"><b id="m-calls">0</b><span>Tavily calls</span></div>
+      <div class="meter"><b id="m-sources">0</b><span>sources read</span></div>
     </div>
-    <figure class="ear ear-r">
-      <img id="ear-style" src="art/style-storefront.svg" alt="" />
-      <figcaption id="cap-style">Local business · illustration</figcaption>
-    </figure>
   </header>
 
   <section class="controls">
@@ -45,19 +34,25 @@
     </form>
     <div class="presets">
       <span class="label">Today's beats</span>
-      <button type="button" class="chip" data-b="Craft cocktail bar on Rainey St, Austin TX">🍸 Rainey St bar</button>
-      <button type="button" class="chip" data-b="Family-owned Tex-Mex restaurant in Mueller, Austin TX">🌮 Mueller Tex-Mex</button>
-      <button type="button" class="chip" data-b="Vintage clothing boutique on South Congress Ave (SoCo), Austin TX">🧥 SoCo vintage</button>
+      <button type="button" class="beat-btn" data-b="Craft cocktail bar on Rainey St, Austin TX"><b>Cocktail bar</b><span>Rainey St</span></button>
+      <button type="button" class="beat-btn" data-b="Family-owned Tex-Mex restaurant in Mueller, Austin TX"><b>Tex-Mex</b><span>Mueller</span></button>
+      <button type="button" class="beat-btn" data-b="Vintage clothing boutique on South Congress Ave (SoCo), Austin TX"><b>Vintage boutique</b><span>South Congress</span></button>
       <span class="spacer"></span>
       <select id="replays" hidden><option value="">▶ Replay a saved run…</option></select>
     </div>
     <div id="banner" class="banner" hidden></div>
   </section>
 
+  <section class="front">
+    <h2 class="headline" id="headline">Convene the war room</h2>
+    <p class="deck">Scout, Rival Spy and Ally Finder file first. The editorial board debates. The move runs at the bottom of the page.</p>
+  </section>
+
   <main class="paper">
     <section class="stories">
       <article class="agent" id="a-scout">
         <header><div class="kick">The Scout reports <i class="dot"></i></div><p class="beat">By the Scout desk · Events, closures, weather</p></header>
+        <figure class="photo"><img id="img-place" src="art/place-capitol.svg" alt="" /><figcaption id="cap-place">Downtown Austin · illustration</figcaption></figure>
         <h2 class="hed">Awaiting the wire…</h2>
         <ol class="feed"></ol><div class="findings"></div>
       </article>
@@ -68,15 +63,20 @@
       </article>
       <article class="agent" id="a-ally">
         <header><div class="kick">Ally Finder <i class="dot"></i></div><p class="beat">By the Ally desk · Partners who share your customers</p></header>
+        <figure class="photo"><img id="img-style" src="art/style-storefront.svg" alt="" /><figcaption id="cap-style">Local business · illustration</figcaption></figure>
         <h2 class="hed">Awaiting the wire…</h2>
         <ol class="feed"></ol><div class="findings"></div>
       </article>
+    </section>
 
-      <section class="debate" id="debate">
-        <header><div class="kick">The Debate</div><p class="beat">Editorial board · Strategist vs Skeptic</p></header>
-        <p class="empty" id="debate-empty">The editorial board convenes once the reporters file.</p>
-        <div class="thread" id="thread"></div>
-      </section>
+    <section class="debate" id="debate">
+      <header class="debate-head"><div class="kick">The Debate</div><p class="beat">Editorial board · Strategist vs Skeptic</p></header>
+      <p class="empty" id="debate-empty">The editorial board convenes once the reporters file.</p>
+      <div class="debate-grid">
+        <div class="side" id="side-strategist"><div class="side-head">Strategist · proposes</div></div>
+        <div class="side" id="side-skeptic"><div class="side-head red">Skeptic · objects</div></div>
+      </div>
+      <div id="resolved"></div>
     </section>
 
     <section class="move" id="move" hidden></section>
