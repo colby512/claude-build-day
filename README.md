@@ -1,13 +1,13 @@
 # Event Radar War Room
 
-> **Team note (Token Maxxers): `main` is now the single source of truth.**
+> **Team note (Token Maxxers): `claude/project-thread-0twyj1` is the team branch and the single source of truth.** `main` is kept identical to it.
 > To pick it up without losing your local work, on your own branch run:
 >
 > ```bash
-> git fetch origin && git merge origin/main
+> git fetch origin && git merge origin/claude/project-thread-0twyj1
 > ```
 >
-> Then keep working in the files you own and send small PRs into `main`:
+> Then keep working in the files you own and send small PRs into `claude/project-thread-0twyj1`:
 >
 > | Area | Owner | Files |
 > |---|---|---|
