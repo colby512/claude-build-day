@@ -85,7 +85,7 @@ h1 { margin: 0; font: 400 84px/1 var(--blackletter); letter-spacing: 0; color: v
 .agent.running .dot { background: var(--accent); animation: blink 1s infinite; }
 .agent.done .dot { background: var(--green); }
 .agent.error .dot { background: var(--red); }
-.hed { font: 700 24px/1.12 var(--display); margin: 6px 0 8px; text-wrap: balance; }
+.hed { font: 700 21px/1.15 var(--display); margin: 6px 0 6px; text-wrap: balance; }
 .agent:not(.done) .hed { color: var(--muted); font-style: italic; font-weight: 400; }
 
 /* Printed photos: grayscale, contrast, halftone dots */
@@ -124,10 +124,27 @@ h1 { margin: 0; font: 400 84px/1 var(--blackletter); letter-spacing: 0; color: v
 h4 { font-size: 10px; color: var(--muted); margin: 14px 0 4px; }
 
 /* Receipts: superscript numbers */
-.rcpt { display: inline-block; font: 700 9px/1 var(--sans); background: var(--ink); color: var(--paper); text-decoration: none;
+.rcpt { display: inline-block; font: 700 9px/1 var(--sans); background: #a39c8c; color: #fffbf0; text-decoration: none;
   border-radius: 2px; padding: 2px 4px; margin-left: 3px; vertical-align: super; }
-.rcpt.ok { background: var(--green); }
+.rcpt.ok { background: #4a4740; }
 .rcpt:hover { background: var(--accent); }
+
+/* Collapsed logs, short text with "more" toggles, and show-more lists */
+.log { margin: 0 0 8px; }
+.log > summary, .more > summary, .more-items > summary {
+  cursor: pointer; list-style: none; font: 700 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.log > summary::-webkit-details-marker, .more > summary::-webkit-details-marker, .more-items > summary::-webkit-details-marker { display: none; }
+.log > summary::before, .more-items > summary::before { content: "+ "; }
+.log[open] > summary::before, .more-items[open] > summary::before { content: "− "; }
+.log:has(.feed:empty) { display: none; }
+.more { display: inline; }
+.more > summary { display: inline; color: var(--accent); margin-left: 4px; }
+.more[open] > summary { display: none; }
+.more[open] { display: inline; }
+.more-items { margin-top: 6px; }
+.more-items > summary { color: var(--accent); }
+.sum { font: 13.5px/1.45 var(--serif); margin: 4px 0 8px; color: var(--ink); }
+.body { font-size: 14px; margin: 4px 0 6px; }
 
 /* The debate: Strategist on the left, Skeptic on the right */
 .debate { margin-top: 18px; border-top: 3px double var(--ink); padding-top: 12px; }
@@ -143,9 +160,9 @@ h4 { font-size: 10px; color: var(--muted); margin: 14px 0 4px; }
 .side-head.red { color: var(--red); border-color: var(--red); }
 .bubble { border-left: 4px solid var(--ink); padding: 4px 12px; margin: 8px 0 10px; }
 .bubble .who { font-size: 10px; font-weight: 700; margin-bottom: 3px; }
-.bubble h5 { margin: 0 0 3px; font: italic 400 22px/1.25 var(--display); }
+.bubble h5 { margin: 0 0 3px; font: italic 400 18px/1.25 var(--display); }
 .bubble h5::before { content: "“"; } .bubble h5::after { content: "”"; }
-.bubble ul { margin: 6px 0 0; padding-left: 18px; font-size: 15px; }
+.bubble ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.4; }
 .bubble.skeptic { border-color: var(--red); }
 .bubble.skeptic .who { color: var(--red); }
 .bubble.skeptic .feed { max-height: 140px; border-bottom: 0; }
@@ -154,9 +171,9 @@ h4 { font-size: 10px; color: var(--muted); margin: 14px 0 4px; }
 #resolved { margin-top: 10px; }
 #resolved .bubble.resolved { border: 0; background: var(--ink); color: var(--paper); padding: 14px 20px; margin: 0; }
 #resolved .resolved .who { color: var(--gold); }
-#resolved .resolved h5 { font: 700 26px/1.2 var(--display); }
+#resolved .resolved h5 { font: 700 21px/1.2 var(--display); }
 #resolved .resolved h5::before, #resolved .resolved h5::after { content: none; }
-#resolved .resolved ul { font-size: 16px; }
+#resolved .resolved ul { font-size: 14px; }
 
 /* The Move: the prominent bottom story */
 .move { margin-top: 22px; border: 1px solid var(--ink); border-top: 8px solid var(--ink); background: var(--paper2); padding: 20px 28px 16px; }
@@ -173,7 +190,7 @@ h4 { font-size: 10px; color: var(--muted); margin: 14px 0 4px; }
 .receipts .dom { font: 11px var(--mono); color: var(--muted); }
 
 footer { max-width: 1280px; margin: 0 auto; padding: 12px 40px 20px; border-top: 1px solid var(--ink); font: 12px var(--sans); color: var(--muted); }
-footer .g { color: var(--green); }
+footer .seen { color: #4a4740; font-weight: 700; }
 
 @media (max-width: 1100px) {
   .stories { grid-template-columns: 1fr 1fr; }
