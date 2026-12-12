@@ -37,7 +37,7 @@ function rcpt(url) {
 }
 
 const AGENT_EL = { scout: "#a-scout", rival: "#a-rival", ally: "#a-ally" };
-const TOOL_LABEL = { tavily_search: "SEARCH", tavily_extract: "EXTRACT", tavily_crawl: "CRAWL" };
+const TOOL_LABEL = { tavily_search: "SEARCH", tavily_extract: "EXTRACT", tavily_crawl: "CRAWL", read_menu_image: "MENU IMAGE" };
 
 function setPhase(p) {
   const order = ["gather", "debate", "ship"];
@@ -51,6 +51,7 @@ function setPhase(p) {
 function toolText(tool, input) {
   if (tool === "tavily_search") return `"${input.query}"${input.time_range ? ` · ${input.time_range}` : ""}`;
   if (tool === "tavily_extract") return (input.urls || []).map(domain).join(", ");
+  if (tool === "read_menu_image") return `${input.venue ? `${input.venue} · ` : ""}${domain(input.image_url)}`;
   if (tool === "tavily_crawl") return `${domain(input.url)}${input.instructions ? ` · ${input.instructions}` : ""}`;
   return JSON.stringify(input);
 }
