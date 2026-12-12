@@ -54,7 +54,7 @@ Click a demo preset (Rainey St bar, Mueller Tex-Mex, SoCo vintage) or type your 
 
 - `npm run mock` runs with fake Claude and fake Tavily (no keys, obvious `[MOCK]` data), for UI work.
 - Each successful live run is saved to `replays/`. Use **Replay a saved run** in the UI to play it back at 3× speed. That is the safety net if the venue Wi-Fi dies during the demo.
-- Model defaults to `claude-sonnet-5-5`; set `CLAUDE_MODEL` in `.env` to change it. `lib/budget.js` keeps the day under `BUDGET_USD` (default $50) and blocks Opus unless `ALLOW_OPUS=1`. A live run costs about $0.25. Server-side refusal fallbacks are on; set `DISABLE_FALLBACKS=1` to turn them off.
+- Model defaults to `claude-sonnet-5-5`; set `CLAUDE_MODEL` in `.env` to change it. `lib/budget.js` tracks spend and, if you set `BUDGET_USD` (e.g. 50 for a capped key), stops calls once the day reaches it; unset means no cap. Opus is blocked unless `ALLOW_OPUS=1`. A live run costs about $0.25. Server-side refusal fallbacks are on; set `DISABLE_FALLBACKS=1` to turn them off.
 
 ## Files
 

@@ -21,7 +21,7 @@ The product is the **Node/Express War Room app** (`server.js`, `lib/`, `public/`
 - The SSE event stream is the backend/frontend contract: `phase`, `agent_status`, `thought`, `tool`, `tool_result`, `findings`, `debate`, `move`, `saved`, `error`, `end`. Tell Annie before changing an event's shape, and Person 3 too (so `lib/mock.js` keeps matching).
 - Use `npm run mock` for UI work. Save live runs for content tests. Mock runs save as `replays/mock-*.json` and never overwrite live replays.
 
-**Spend:** Claude on `claude-sonnet-5-5` only; `lib/budget.js` caps the day at $50 and blocks Opus. A live run costs about $0.22. Keys: `ANTHROPIC_API_KEY` (or `CLAUDE_API_KEY`), `ANTHROPIC_WORKSPACE_ID` if the key isn't workspace-scoped, `TAVILY_API_KEY`. Never commit or print key values.
+**Spend:** default model is `claude-sonnet-5-5`; Opus is blocked unless `ALLOW_OPUS=1`. `lib/budget.js` caps daily spend only if `BUDGET_USD` is set (Colby's key uses `BUDGET_USD=50`; teammates' keys have no cap by default). A live run costs about $0.22. Keys: `ANTHROPIC_API_KEY` (or `CLAUDE_API_KEY`), `ANTHROPIC_WORKSPACE_ID` if the key isn't workspace-scoped, `TAVILY_API_KEY`. Never commit or print key values.
 
 **Cut list if behind (drop in this order):** second debate round, receipt hover previews, per-agent timing, the third preset.
 
