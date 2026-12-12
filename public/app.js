@@ -134,7 +134,7 @@ function renderMove(m) {
   const el = $("#move");
   el.hidden = false;
   const receipts = (m.receipts || []).filter((r) => safeUrl(r.url));
-  el.innerHTML = `<h3>🎯 The move · front page</h3>
+  el.innerHTML = `<h3>Lead story · Front page</h3>
     <h2>${esc(m.headline)}</h2>
     <p class="play">${esc(m.the_play)}</p>
     <div class="grid">
