@@ -88,6 +88,7 @@ const toolLog = [];
 const handled = new Set(); // event IDs already acted on (the history and the stream can repeat one)
 const pending = [];
 let output = null;
+let contentRetries = 0;
 let done = false;
 let timedOut = false;
 
@@ -103,6 +104,14 @@ async function runCall(ev) {
     if (problems.length) {
       console.log(`${secs()}  SUBMIT rejected: ${problems.slice(0, 3).join("; ")}`);
       return reply(ev.id, `Not accepted. Fix and call ${RIVAL_SUBMIT.name} again: ${problems.join("; ")}`, true);
+    }
+    // Content rules, enforced here because the prompt alone does not hold every run. One retry only,
+    // so a run stays bounded; the time rule is left out because a retry cannot fix it.
+    const broken = failures(measure(ev.input, sources, 0));
+    if (broken.length && contentRetries < 1) {
+      contentRetries++;
+      console.log(`${secs()}  SUBMIT sent back: ${broken.join("; ")}`);
+      return reply(ev.id, `Not accepted. Fix these and call ${RIVAL_SUBMIT.name} again (no new research unless needed): ${broken.join("; ")}`, true);
     }
     output = ev.input;
     console.log(`${secs()}  SUBMIT ${output.competitors.length} rivals, ${output.gaps.length} gaps`);
