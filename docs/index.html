@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Event Radar War Room pitch</title>
 <meta name="claude:search" content="An animated full-screen pitch deck for the Event Radar War Room, a hackathon app where Claude agents use Tavily web search to find local events, rival prices and partners for Austin small businesses, debate a plan, and ship one move with receipts. Page through it with arrow keys or a clicker. It looks like a newspaper press room at night: ink-black ground, paper-white type, a blackletter nameplate, a radar sweep and a live replay of a real agent run.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,8 +17,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#0b0a08;color:var(--paper);overflow:hidden;font:16px/1.4 var(--sans)}
 a{color:inherit}
-#viewport{position:fixed;inset:0;display:grid;place-items:center}
-#stage{width:1600px;height:900px;position:relative;transform-origin:center;background:var(--bg);overflow:hidden;box-shadow:0 30px 120px #000}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;transform:translate(-50%,-50%);background:var(--bg);overflow:hidden;box-shadow:0 30px 120px #000}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.07;mix-blend-mode:screen;
  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .slide{position:absolute;inset:0;padding:70px 96px 90px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
@@ -428,7 +428,7 @@ const stage=document.getElementById('stage');
 let cur=0,timers=[];
 const clear=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s})`}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
 
 const hooks={
